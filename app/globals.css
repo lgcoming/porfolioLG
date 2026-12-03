@@ -763,6 +763,10 @@ button {
 
 .technology-marquee {
   display: grid;
+  /* Mismo ancho útil que el contenido de .section-shell: las cintas se cortan
+     en los mismos márgenes laterales que el resto de secciones. */
+  width: calc(min(100%, var(--max-width)) - 2 * var(--page-x));
+  margin-inline: auto;
   gap: clamp(2.4rem, 4.2vw, 3.6rem);
   overflow: hidden;
   padding-block: 3.5rem;

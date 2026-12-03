@@ -54,7 +54,7 @@ test("renders the complete portfolio and real project links", async ({ page }) =
     "href",
     "https://colchon-fy.com/",
   );
-  await expect(page.locator(".project-link")).toHaveCount(10);
+  await expect(page.locator(".project-link")).toHaveCount(12);
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
@@ -182,22 +182,22 @@ test("typing, sizing, technology tape and project cards follow the visual brief"
   expect(hoverBorder).not.toBe(restingBorder);
 
   for (const project of ["Clínica Dental Castillo", "VonLippe Design", "Colchonfy"]) {
-    const image = page.getByRole("link", { name: `Ver proyecto ${project}` }).locator(".project-image");
-    await expect(image).toHaveCSS("background-color", "rgb(255, 255, 255)");
     // Una capa oscura atenúa el fondo blanco del logo.
     const shade = page.getByRole("link", { name: `Ver proyecto ${project}` }).locator(".project-shade");
     await expect(shade).toHaveCSS("opacity", "0.25");
   }
-  await expect(page.locator(".project-media .project-shade")).toHaveCount(10);
+  await expect(page.locator(".project-media .project-shade")).toHaveCount(12);
 
-  const calmellImage = page
-    .getByRole("link", { name: "Ver proyecto Calmell Group" })
-    .locator(".project-image");
-  await expect(calmellImage).toHaveAttribute("data-padding", "compact");
-  const calmellScale = await calmellImage.evaluate((element) => (
-    new DOMMatrix(getComputedStyle(element).transform).a
-  ));
-  expect(calmellScale).toBeGreaterThanOrEqual(1.25);
+  // Todos los logos vienen ya centrados y a escala en su imagen de card.
+  const projectImages = await page.locator(".project-image").evaluateAll((images) => images.map((image) => ({
+    fit: getComputedStyle(image).objectFit,
+    src: decodeURIComponent(image.getAttribute("src") ?? ""),
+  })));
+  expect(projectImages).toHaveLength(12);
+  for (const image of projectImages) {
+    expect(image.fit).toBe("cover");
+    expect(image.src).toMatch(/-(cover|logo)\.webp/);
+  }
 
   await expect(page.locator("[data-nextjs-dialog]")).toHaveCount(0);
   expect(consoleErrors).toEqual([]);
@@ -360,17 +360,7 @@ test("mobile navigation and contact validation are usable", async ({ page }, tes
   const calmellImage = page
     .getByRole("link", { name: "Ver proyecto Calmell Group" })
     .locator(".project-image");
-  await expect(calmellImage).toHaveAttribute("data-fit", "contain");
-  await expect(calmellImage).toHaveAttribute("data-padding", "compact");
-  await expect(calmellImage).toHaveCSS("object-fit", "contain");
-
-  for (const project of ["Clínica Dental Castillo", "Daycar Homes"]) {
-    const image = page.getByRole("link", { name: `Ver proyecto ${project}` }).locator(".project-image");
-    const horizontalPadding = await image.evaluate((element) => (
-      Number.parseFloat(getComputedStyle(element).paddingLeft)
-    ));
-    expect(horizontalPadding).toBeGreaterThanOrEqual(50);
-  }
+  await expect(calmellImage).toHaveCSS("object-fit", "cover");
 });
 
 test("contact form posts safely to the email endpoint and confirms delivery", async ({ page }) => {
@@ -517,7 +507,7 @@ test("english version is served at /en with translated content", async ({ page }
     "href",
     "https://calmell.com",
   );
-  await expect(page.locator(".project-link")).toHaveCount(10);
+  await expect(page.locator(".project-link")).toHaveCount(12);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en$/);
 });
 
