@@ -2,14 +2,14 @@ import type { LocalizedProject } from "@/types/content";
 
 export const projects = [
   {
-    title: "lguia",
+    title: "Lguia",
     description: {
       es: "Agencia de diseño web, automatización e IA para pymes: webs a medida, chatbots y procesos con IA, con presupuesto cerrado.",
       en: "Web design, automation and AI agency for small businesses: custom websites, chatbots and AI-powered processes, with fixed-price quotes.",
     },
     href: "https://lguia.com/",
-    image: "/projects/lguia-cover.webp",
-    imageAlt: { es: "Logotipo de lguia", en: "lguia logo" },
+    image: "/projects/lguia-brand-logo.webp",
+    imageAlt: { es: "Logotipo de Lguia", en: "Lguia logo" },
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Motion", "Cloudflare"],
   },
   {
@@ -41,7 +41,7 @@ export const projects = [
       en: "Official hourly electricity prices (PVPC) in Spain, with Red Eléctrica data for today and tomorrow to know when it's cheapest to use power.",
     },
     href: "https://preciosluz.es/",
-    image: "/projects/preciosluz-cover.webp",
+    image: "/projects/preciosluz-brand-logo.webp",
     imageAlt: { es: "Logotipo de Precios Luz", en: "Precios Luz logo" },
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "API ESIOS", "Cloudflare"],
   },
