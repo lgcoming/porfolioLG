@@ -80,6 +80,7 @@ export const services = [
   },
   {
     title: { es: "¿Necesitas algo más?", en: "Need something else?" },
+    openEnded: true,
     description: {
       es: "Puedo ayudarte con muchas más soluciones digitales. Si no ves exactamente lo que buscas, contáctame y te propongo la mejor opción para tu proyecto.",
       en: "I can help you with many more digital solutions. If you don't see exactly what you're looking for, get in touch and I'll propose the best option for your project.",

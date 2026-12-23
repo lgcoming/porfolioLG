@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
+import { InteractionLayer } from "@/components/motion/InteractionLayer";
 import { About } from "@/components/sections/About";
 import { Contact } from "@/components/sections/Contact";
 import { Hero } from "@/components/sections/Hero";
@@ -65,6 +66,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       </main>
       <Footer copy={dictionary.footer} />
       <BackToTop label={dictionary.backToTop} />
+      <InteractionLayer />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getStructuredData(lang)) }}

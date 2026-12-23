@@ -97,6 +97,14 @@ test("typing, sizing, technology tape and project cards follow the visual brief"
   expect(typography.ctaWidth).toBe(200);
 
   const primaryCta = page.locator(".primary-cta");
+  // El hero se mueve con inercia: se le apunta cuando está quieto. Sobre un elemento en
+  // movimiento Playwright fuerza otro scroll, que aquí es suave, y el puntero no acierta.
+  await expect(async () => {
+    const top = () => primaryCta.evaluate((element) => element.getBoundingClientRect().top);
+    const before = await top();
+    await page.waitForTimeout(120);
+    expect(await top()).toBe(before);
+  }).toPass();
   const ctaBeforeHover = await primaryCta.evaluate((element) => ({
     fillTransform: getComputedStyle(element, "::before").transform,
     iconTransform: getComputedStyle(element.querySelector(".primary-cta-icon")!).transform,

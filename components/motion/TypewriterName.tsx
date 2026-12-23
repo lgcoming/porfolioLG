@@ -1,65 +1,158 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type AnimationEvent,
+  type CSSProperties,
+} from "react";
+import { isIntroSeen, markIntroSeen } from "@/lib/motion/intro";
+import { hasFinePointer, prefersReducedMotion } from "@/lib/motion/media";
+import { emitPulseFrom } from "@/lib/motion/pulse";
 
-const NAME = "Luis Gómez";
 const KEYSTROKE_DELAYS = [112, 86, 124, 74, 138, 92, 118, 78, 106, 84];
+// La primera vez empieza cuando el sello del logo ya vuela hacia la cabecera.
+const FIRST_KEY_MS = 640;
+const REPLAY_KEY_MS = 320;
+const INTRO_MS = 2900;
+/** Distancia (en alturas de letra) a la que una letra nota el puntero. */
+const PROXIMITY = 1.5;
 
-export function TypewriterName() {
-  const [text, setText] = useState("");
-  const [complete, setComplete] = useState(false);
+const keystrokeAt = (index: number) => {
+  let at = 0;
+  for (let key = 1; key <= index; key += 1) at += KEYSTROKE_DELAYS[key % KEYSTROKE_DELAYS.length];
+  return at;
+};
 
-  useEffect(() => {
-    let index = 0;
-    let keystroke = 0;
-    let start = 0;
+/** Letras agrupadas por palabra; cada una sabe cuándo se pulsa y cuánto retiene el cursor. */
+function toKeys(name: string) {
+  return name.split(" ").map((word, wordIndex, words) => {
+    const offset = words.slice(0, wordIndex).reduce((sum, previous) => sum + previous.length + 1, 0);
+    return Array.from(word, (character, position) => {
+      const index = offset + position;
+      const next = position === word.length - 1 ? index + 2 : index + 1;
+      const at = keystrokeAt(index);
+      return { character, index, at, hold: index === name.length - 1 ? 0 : keystrokeAt(next) - at };
+    });
+  });
+}
 
-    const typeNextCharacter = () => {
-      index += 1;
-      setText(NAME.slice(0, index));
+/** Las letras cercanas al puntero se levantan y se encienden como teclas. */
+function trackProximity(live: HTMLElement) {
+  const section = live.closest("section");
+  if (!section || !hasFinePointer() || prefersReducedMotion()) return () => {};
+  const keys = Array.from(live.querySelectorAll<HTMLElement>(".typing-key"));
+  const energy = keys.map(() => 0);
+  let pointer: { x: number; y: number } | null = null;
+  let frame = 0;
+  let last = 0;
 
-      if (index < NAME.length) {
-        keystroke = window.setTimeout(
-          typeNextCharacter,
-          KEYSTROKE_DELAYS[index % KEYSTROKE_DELAYS.length],
-        );
-      } else {
-        setComplete(true);
-      }
-    };
+  const step = (now: number) => {
+    const ease = 1 - Math.exp(-Math.min(now - last, 48) / 90);
+    last = now;
+    const boxes = pointer ? keys.map((key) => key.getBoundingClientRect()) : [];
+    let moving = false;
+    keys.forEach((key, index) => {
+      const box = boxes[index];
+      const distance = pointer && box
+        ? Math.hypot(box.left + box.width / 2 - pointer.x, box.top + box.height / 2 - pointer.y)
+          / (box.height * PROXIMITY)
+        : 1;
+      const goal = Math.max(0, 1 - distance);
+      const next = energy[index] + (goal - energy[index]) * ease;
+      if (Math.abs(next - energy[index]) < 0.002) return;
+      energy[index] = next;
+      key.style.setProperty("--near", next.toFixed(3));
+      moving = true;
+    });
+    frame = moving ? requestAnimationFrame(step) : 0;
+  };
 
-    const playTyping = () => {
-      window.clearTimeout(start);
-      window.clearTimeout(keystroke);
-      index = 0;
-      setText("");
-      setComplete(false);
-      start = window.setTimeout(typeNextCharacter, 320);
-    };
+  const wake = () => {
+    if (frame) return;
+    last = performance.now() - 16;
+    frame = requestAnimationFrame(step);
+  };
+  const onMove = (event: PointerEvent) => {
+    pointer = { x: event.clientX, y: event.clientY };
+    wake();
+  };
+  const onLeave = () => {
+    pointer = null;
+    wake();
+  };
 
-    const onHashChange = () => {
-      if (window.location.hash === "#hero" || window.location.hash === "") playTyping();
-    };
+  section.addEventListener("pointermove", onMove, { passive: true });
+  section.addEventListener("pointerleave", onLeave);
+  return () => {
+    cancelAnimationFrame(frame);
+    section.removeEventListener("pointermove", onMove);
+    section.removeEventListener("pointerleave", onLeave);
+  };
+}
 
-    playTyping();
-    window.addEventListener("hashchange", onHashChange);
+/**
+ * Nombre escrito tecla a tecla. La secuencia es CSS (ver motion.css): empieza con el
+ * primer pintado, sin esperar a la hidratación, y cada pulsación lanza un pulso a la red.
+ */
+export function TypewriterName({ name }: { name: string }) {
+  const liveRef = useRef<HTMLSpanElement>(null);
+  const [run, setRun] = useState(0);
 
-    return () => {
-      window.removeEventListener("hashchange", onHashChange);
-      window.clearTimeout(start);
-      window.clearTimeout(keystroke);
-    };
+  // Antes de pintar: ya vista en esta visita, o la página se abre a media lectura.
+  useLayoutEffect(() => {
+    if (isIntroSeen() || window.scrollY > window.innerHeight / 2) {
+      markIntroSeen();
+      return;
+    }
+    const timer = window.setTimeout(markIntroSeen, INTRO_MS);
+    return () => window.clearTimeout(timer);
   }, []);
 
-  const renderedText = text;
-  const renderedComplete = complete;
+  useEffect(() => {
+    const onHashChange = () => {
+      if (window.location.hash === "#hero" || window.location.hash === "") setRun((count) => count + 1);
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  useEffect(() => (liveRef.current ? trackProximity(liveRef.current) : undefined), [run]);
+
+  const onAnimationStart = (event: AnimationEvent<HTMLSpanElement>) => {
+    if (event.animationName === "key-press") emitPulseFrom(event.target as Element, 0.3);
+  };
 
   return (
-    <span className="typing-name" data-complete={renderedComplete} aria-label={NAME}>
-      <span className="typing-ghost" aria-hidden="true">{NAME}</span>
-      <span className="typing-live" aria-hidden="true">
-        {renderedText}
-        <span className="typing-cursor" />
+    <span className="typing-name" aria-hidden="true">
+      <span
+        ref={liveRef}
+        className="typing-live"
+        key={run}
+        data-replay={run > 0}
+        style={{ "--start": `${run > 0 ? REPLAY_KEY_MS : FIRST_KEY_MS}ms` } as CSSProperties}
+        onAnimationStart={onAnimationStart}
+      >
+        {toKeys(name).map((keys, wordIndex) => (
+          <Fragment key={wordIndex}>
+            {wordIndex > 0 ? " " : null}
+            <span className="split-word">
+              {keys.map(({ character, index, at, hold }) => (
+                <span
+                  className="typing-key"
+                  data-last={hold === 0 ? true : undefined}
+                  style={{ "--i": index, "--at": `${at}ms`, "--hold": `${hold}ms` } as CSSProperties}
+                  key={index}
+                >
+                  {character}
+                </span>
+              ))}
+            </span>
+          </Fragment>
+        ))}
       </span>
     </span>
   );

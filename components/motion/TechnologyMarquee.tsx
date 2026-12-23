@@ -7,8 +7,9 @@ import {
   useMotionValueEvent,
   useScroll,
   type MotionValue,
+  type PanInfo,
 } from "motion/react";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import {
   siAngular,
   siClaude,
@@ -25,6 +26,7 @@ import {
   siTypescript,
   siWordpress,
 } from "simple-icons";
+import { useScrollScene } from "@/components/motion/ScrollScene";
 import { technologies } from "@/data/technologies";
 
 type Technology = (typeof technologies)[number];
@@ -51,7 +53,15 @@ const ROW_COUNT = 3;
 const ROW_SPEED = [0.95, -0.7, 0.82];
 const SCROLL_GAIN = 1.35;
 const DRIFT_PX_PER_MS = 0.018;
+// Con el puntero encima la deriva casi se detiene para poder leer y agarrar la cinta.
+const HOVER_DRIFT = 0.12;
 const SMOOTHING_MS = 260;
+// La cinta se inclina según lo rápido que persigue su posición: grados por px de retraso.
+const SKEW_PER_PX = 0.034;
+const MAX_SKEW = 8;
+// Parte de la velocidad del gesto (px/s) que la cinta conserva al soltarla.
+const FLING_SECONDS = 0.24;
+const MAX_FLING_PX = 720;
 // Con los ítems a tamaño reducido cada grupo es más estrecho: seis copias cubren
 // pantallas muy anchas sin que se vea el final de la cinta.
 const GROUP_COPIES = [0, 1, 2, 3, 4, 5];
@@ -66,7 +76,10 @@ type MarqueeRowProps = {
   rowIndex: number;
   scrollY: MotionValue<number>;
   label: string;
+  dragHint: string;
 };
+
+const clamp = (value: number, limit: number) => Math.min(limit, Math.max(-limit, value));
 
 function wrapLoop(value: number, width: number) {
   if (!width) return value;
@@ -87,17 +100,19 @@ function TechnologyIcon({ technology }: { technology: Technology }) {
   );
 }
 
-function MarqueeRow({ items, rowIndex, scrollY, label }: MarqueeRowProps) {
+function MarqueeRow({ items, rowIndex, scrollY, label, dragHint }: MarqueeRowProps) {
   const rowRef = useRef<HTMLDivElement>(null);
   const groupRef = useRef<HTMLDivElement>(null);
   const groupWidth = useRef(0);
   const previousScroll = useRef(0);
   // Posición sin envolver: `target` acumula scroll, deriva y teclado; `current` la persigue suavizada.
-  const motionState = useRef({ current: 0, target: 0, dragging: false, visible: true });
+  const motionState = useRef({ current: 0, target: 0, drift: 1, dragging: false, hovered: false, visible: true });
   const [dragConstraints, setDragConstraints] = useState({ left: 0, right: 0 });
   const x = useMotionValue(0);
+  const skewX = useMotionValue(0);
   const speed = ROW_SPEED[rowIndex] ?? 0.5;
   const initialProgress = [1, 0.62, 0.82][rowIndex] ?? 1;
+  useScrollScene(rowRef, { from: 1, to: 0.68 });
 
   useEffect(() => {
     const group = groupRef.current;
@@ -136,10 +151,15 @@ function MarqueeRow({ items, rowIndex, scrollY, label }: MarqueeRowProps) {
       if (!width || state.dragging) return;
 
       // Deriva lenta continua (desactivada con movimiento reducido) en el sentido de la fila.
-      if (!reducedMotion.matches) state.target += Math.sign(speed) * DRIFT_PX_PER_MS * dt;
+      if (!reducedMotion.matches) {
+        state.drift += ((state.hovered ? HOVER_DRIFT : 1) - state.drift) * (1 - Math.exp(-dt / 220));
+        state.target += Math.sign(speed) * DRIFT_PX_PER_MS * state.drift * dt;
+      }
       // Suavizado exponencial independiente del frame rate: inercia sin saltos por golpe de rueda.
       const ease = reducedMotion.matches ? 1 : 1 - Math.exp(-dt / SMOOTHING_MS);
-      state.current += (state.target - state.current) * ease;
+      const lag = state.target - state.current;
+      state.current += lag * ease;
+      skewX.set(reducedMotion.matches ? 0 : clamp(lag * SKEW_PER_PX, MAX_SKEW));
 
       // Recentra ambos valores para que no crezcan sin límite.
       if (Math.abs(state.current) > width * 8) {
@@ -170,7 +190,7 @@ function MarqueeRow({ items, rowIndex, scrollY, label }: MarqueeRowProps) {
       observer.disconnect();
       stop();
     };
-  }, [speed, x]);
+  }, [skewX, speed, x]);
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     const delta = latest - previousScroll.current;
@@ -185,13 +205,14 @@ function MarqueeRow({ items, rowIndex, scrollY, label }: MarqueeRowProps) {
     motionState.current.dragging = true;
   };
 
-  const handleDragEnd = () => {
+  const handleDragEnd = (_event: unknown, info: PanInfo) => {
     const state = motionState.current;
     state.dragging = false;
     if (!groupWidth.current) return;
     const position = wrapLoop(x.get(), groupWidth.current);
     state.current = position;
-    state.target = position;
+    // Al soltar conserva parte de la velocidad del gesto y se frena sola.
+    state.target = position + clamp(info.velocity.x * FLING_SECONDS, MAX_FLING_PX);
     x.set(position);
   };
 
@@ -210,11 +231,19 @@ function MarqueeRow({ items, rowIndex, scrollY, label }: MarqueeRowProps) {
       role="group"
       tabIndex={0}
       aria-label={label}
+      data-cursor={dragHint}
+      style={{ "--dir": speed > 0 ? -1 : 1 } as CSSProperties}
       onKeyDown={handleKeyDown}
+      onPointerEnter={() => {
+        motionState.current.hovered = true;
+      }}
+      onPointerLeave={() => {
+        motionState.current.hovered = false;
+      }}
     >
       <motion.div
         className="technology-track"
-        style={{ x }}
+        style={{ x, skewX }}
         drag="x"
         dragConstraints={dragConstraints}
         dragElastic={0.06}
@@ -243,8 +272,14 @@ function MarqueeRow({ items, rowIndex, scrollY, label }: MarqueeRowProps) {
   );
 }
 
-/** `rowLabel` admite el marcador `{row}` para numerar cada fila. */
-export function TechnologyMarquee({ rowLabel }: { rowLabel: string }) {
+type TechnologyMarqueeProps = {
+  /** Admite el marcador `{row}` para numerar cada fila. */
+  rowLabel: string;
+  /** Etiqueta que acompaña al puntero sobre las cintas. */
+  dragHint: string;
+};
+
+export function TechnologyMarquee({ rowLabel, dragHint }: TechnologyMarqueeProps) {
   const { scrollY } = useScroll();
 
   return (
@@ -255,6 +290,7 @@ export function TechnologyMarquee({ rowLabel }: { rowLabel: string }) {
           rowIndex={rowIndex}
           scrollY={scrollY}
           label={rowLabel.replace("{row}", String(rowIndex + 1))}
+          dragHint={dragHint}
           key={row[0]}
         />
       ))}

@@ -70,12 +70,14 @@ const es = {
     intro: "Herramientas de última generación para construir productos rápidos, eficientes, seguros y escalables.",
     more: "…y muchas más.",
     rowLabel: "Fila {row} de tecnologías. Arrastra horizontalmente o usa las flechas izquierda y derecha.",
+    dragHint: "ARRASTRA ↔",
   },
   projects: {
     eyebrow: "TRABAJO",
     title: "Proyectos",
     viewProject: "Ver proyecto",
     cta: "VER PROYECTO ↗",
+    cursor: "VER ↗",
     stackLabel: "Tecnologías utilizadas",
   },
   services: {
@@ -88,6 +90,7 @@ const es = {
     lead: "¿Tienes una idea o proyecto en mente?",
     body: "Escríbeme y te responderé en menos de 48 horas.",
     whatsapp: "Contactar por WhatsApp",
+    copyEmail: { label: "Copiar email", idle: "Copiar", done: "Copiado" },
     form: {
       ariaLabel: "Formulario de contacto",
       honeypot: "Sitio web",
@@ -181,12 +184,14 @@ const en: Dictionary = {
     intro: "Cutting-edge tools to build fast, efficient, secure and scalable products.",
     more: "…and many more.",
     rowLabel: "Technology row {row}. Drag horizontally or use the left and right arrow keys.",
+    dragHint: "DRAG ↔",
   },
   projects: {
     eyebrow: "WORK",
     title: "Projects",
     viewProject: "View project",
     cta: "VIEW PROJECT ↗",
+    cursor: "VIEW ↗",
     stackLabel: "Technologies used",
   },
   services: {
@@ -199,6 +204,7 @@ const en: Dictionary = {
     lead: "Do you have an idea or project in mind?",
     body: "Write to me and I'll get back to you in less than 48 hours.",
     whatsapp: "Contact via WhatsApp",
+    copyEmail: { label: "Copy email", idle: "Copy", done: "Copied" },
     form: {
       ariaLabel: "Contact form",
       honeypot: "Website",

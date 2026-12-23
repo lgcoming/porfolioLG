@@ -60,10 +60,10 @@ pnpm build
 app/              Rutas, metadatos, estilos globales y API de contacto
 components/
   sections/       Secciones de contenido de la página
-  motion/         Canvas, typing, reveal, cinta y parallax
+  motion/         Escenas de scroll, typing, cintas, red de partículas (field/) y puntero (pointer/)
   ui/             Formulario, acciones y navegación auxiliar
 data/             Fuente única de proyectos, servicios, tecnologías y contacto
-  lib/              Validación y cliente de Resend
+lib/              Idiomas, validación, cliente de Resend y motor de movimiento (motion/)
 public/projects/  Imágenes reales de cada proyecto
 tests/e2e/        Cobertura de navegación, motion, formulario y responsive
 docs/             Investigación y dirección visual del portfolio
@@ -73,7 +73,13 @@ El contenido editable vive en data/. Añade proyectos, servicios o enlaces allí
 
 ## Animaciones
 
-Las animaciones se ejecutan desde la primera carga en escritorio y móvil, sin botones de activación ni preferencias guardadas en el navegador. El canvas se pausa cuando su sección no está visible o la pestaña queda en segundo plano para mantener el rendimiento.
+Las animaciones se ejecutan desde la primera carga en escritorio y móvil, sin botones de activación ni preferencias guardadas en el navegador. El canvas y las animaciones continuas se pausan cuando no están a la vista.
+
+- **Entrada.** Se ve una vez por visita (lib/motion/intro.ts): no se repite al cambiar de idioma ni al recargar a mitad de página.
+- **Scroll.** Un único bucle (lib/motion/scroll-stage.ts) suaviza el scroll y publica el progreso de cada escena en una variable CSS. Para animar una pieza, envuélvela en `<ScrollScene>` y escribe su transformación en app/motion.css a partir de `--p` (0 oculta, 1 en su sitio), siempre bajo `[data-scene]`: esa marca desaparece al terminar, así que una pieza asentada no tiene coste y sin JavaScript el contenido se ve entero. Con `pieces`, la escena reparte su progreso entre elementos de su interior, a la vez o escalonados. Los detalles que piden fijarse (rótulos que se descifran, tarjeta encendida en táctil) esperan con `whenCalm` a que el scroll baje de velocidad.
+- **Puntero.** components/motion/pointer/ contiene la retícula, la lente y la luz de tarjetas y servicios (solo con ratón) y el foco táctil del móvil.
+
+Con `prefers-reduced-motion` el contenido aparece directamente en su sitio, sin entrada, escenas ni efectos de puntero. Se mantienen a propósito el nombre escrito letra a letra, las cintas movidas por el scroll y la deriva lenta de la red.
 
 ## Formulario de contacto
 

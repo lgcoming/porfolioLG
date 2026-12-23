@@ -27,6 +27,8 @@ export type Project = ProjectBase & {
 export type Service = {
   title: Localized;
   description: Localized;
+  /** Invitación abierta: no propone un asunto en el formulario de contacto. */
+  openEnded?: boolean;
 };
 
 /** Texto con fragmentos destacados; cada tono tiene su propio estilo. */

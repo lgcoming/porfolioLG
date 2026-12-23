@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getDictionary } from "@/data/dictionaries";
 import { hasLocale, localePath, locales } from "@/lib/i18n";
 import "../globals.css";
+import "../motion.css";
 
 const mono = JetBrains_Mono({
   subsets: ["latin"],

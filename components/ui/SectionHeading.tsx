@@ -1,18 +1,32 @@
+import { DecodeText } from "@/components/motion/DecodeText";
+import { ScrollScene } from "@/components/motion/ScrollScene";
+import { SplitText } from "@/components/motion/SplitText";
+
 type SectionHeadingProps = {
+  /** Id del título, para `aria-labelledby` de la sección. */
+  id: string;
   index: string;
   eyebrow: string;
   title: string;
 };
 
-export function SectionHeading({ index, eyebrow, title }: SectionHeadingProps) {
+const PIECES = [
+  { select: ".section-meta, .section-rule, .section-ghost" },
+  { select: ".split-unit", spread: 0.6 },
+];
+
+export function SectionHeading({ id, index, eyebrow, title }: SectionHeadingProps) {
   return (
-    <header className="section-heading">
+    <ScrollScene as="header" className="section-heading" pieces={PIECES}>
       <div className="section-meta">
         <span>{index}</span>
-        <span>{eyebrow}</span>
+        <span><DecodeText text={eyebrow} /></span>
       </div>
-      <h2>{title}</h2>
+      <h2 id={id} aria-label={title}>
+        <span aria-hidden="true"><SplitText text={title} /></span>
+      </h2>
       <span className="section-rule" aria-hidden="true" />
-    </header>
+      <span className="section-ghost" data-index={index} aria-hidden="true" />
+    </ScrollScene>
   );
 }

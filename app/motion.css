@@ -1,0 +1,765 @@
+/*
+ * Sistema de movimiento de LGCOMIN.
+ *
+ * El scroll solo escribe variables (--p, --exit, --travel) y aquí se decide qué hace
+ * cada pieza con ellas. Todo lo que se mueve lleva `data-scene` y su propio progreso
+ * únicamente mientras no está asentado: sin JavaScript, con movimiento reducido o una vez
+ * en su sitio no queda ninguna transformación ni capa.
+ *
+ * Para que cada fotograma recalcule solo lo que se mueve, las variables no se heredan y
+ * ninguna regla con `data-scene` termina en `*` ni en una etiqueta común como `span`.
+ */
+@property --p {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --exit {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --travel {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.5;
+}
+
+@property --r {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-swift: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Lo que le falta a una pieza para llegar a su sitio. */
+[data-scene] {
+  --r: calc(1 - var(--p));
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes enter-rise {
+  from { opacity: 0; transform: translate3d(0, 22px, 0); }
+}
+
+@keyframes enter-fade {
+  from { opacity: 0; }
+}
+
+/* ---------- Texto dividido ---------- */
+
+.split-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* ---------- Entradas ligadas al scroll ---------- */
+
+.scroll-reveal {
+  position: relative;
+}
+
+.scroll-reveal[data-scene] {
+  opacity: var(--p);
+  will-change: transform, opacity;
+}
+
+.scroll-reveal[data-scene][data-reveal-variant="lift"] {
+  transform: translate3d(0, calc(var(--r) * var(--r) * 72px), 0);
+}
+
+.scroll-reveal[data-scene][data-reveal-variant="slide"] {
+  transform: translate3d(calc(var(--r) * var(--r) * var(--dir) * 84px), 0, 0);
+}
+
+.scroll-reveal[data-scene][data-reveal-variant="scale"] {
+  transform: translate3d(0, calc(var(--r) * var(--r) * 64px), 0) scale(calc(1 - var(--r) * 0.05));
+  transform-origin: 50% 0;
+}
+
+/* ---------- Entrada del hero ---------- */
+
+[data-enter] {
+  animation: enter-rise 780ms var(--ease-out) backwards;
+  animation-delay: calc(var(--d) * 1ms);
+}
+
+[data-enter="fade"] {
+  animation-name: enter-fade;
+}
+
+.hero-description .split-unit {
+  display: inline-block;
+  animation: enter-rise 640ms var(--ease-out) backwards;
+  animation-delay: calc((var(--d) + var(--i) * 16) * 1ms);
+}
+
+.hero-coordinate {
+  animation: enter-fade 700ms ease 2000ms backwards;
+}
+
+/*
+ * El logo se presenta como un sello en el centro y vuela a su hueco de la cabecera.
+ * Las unidades cq miden la cabecera, así el centro no depende de la barra de scroll.
+ */
+.brand img {
+  --seal-x: calc(50cqw - max(0px, (100cqw - var(--max-width)) / 2) - var(--page-x) - var(--logo-size) / 2);
+  --seal-y: calc(47svh - var(--header-height) / 2);
+  animation: seal-flight 1180ms backwards;
+}
+
+@keyframes seal-flight {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--seal-x), var(--seal-y), 0) scale(2.2);
+    animation-timing-function: var(--ease-out);
+  }
+  34% {
+    opacity: 1;
+    transform: translate3d(var(--seal-x), var(--seal-y), 0) scale(2.8);
+    filter: drop-shadow(0 0 12px rgba(0, 255, 102, 0.4));
+    animation-timing-function: cubic-bezier(0.7, 0, 0.14, 1);
+  }
+}
+
+.nav-links li:not(.nav-indicator) {
+  animation: enter-drop 620ms var(--ease-out) backwards;
+  animation-delay: calc(820ms + var(--i) * 60ms);
+}
+
+.navbar-actions {
+  animation: enter-drop 620ms var(--ease-out) 1100ms backwards;
+}
+
+@keyframes enter-drop {
+  from { opacity: 0; transform: translate3d(0, -14px, 0); }
+}
+
+/* Presentación ya vista: todo está en su sitio desde el principio. */
+html[data-intro="done"] :is(
+  .brand img,
+  .nav-links li,
+  .navbar-actions,
+  .hero-coordinate,
+  .hero-description .split-unit,
+  [data-enter]
+),
+/* Con un enlace directo a otra sección, tampoco se presenta la cabecera. */
+.site-header:has(~ main > section:target:not(#hero)) :is(.brand img, .nav-links li, .navbar-actions) {
+  animation: none;
+}
+
+/* ---------- Cambio de idioma ---------- */
+
+/* La página traducida se descubre de arriba abajo, con una línea de luz en el filo. */
+.lang-scan {
+  position: fixed;
+  top: -72px;
+  left: 0;
+  display: none;
+  width: 100vw;
+  height: 72px;
+  border-bottom: 1px solid var(--accent);
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(0, 255, 102, 0.24), rgba(0, 217, 255, 0.05) 55%, transparent);
+}
+
+html:active-view-transition .lang-scan {
+  display: block;
+  view-transition-name: lang-scan;
+}
+
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: lang-reveal 720ms cubic-bezier(0.55, 0.1, 0.3, 1) both;
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(lang-scan) {
+  animation: lang-scan 720ms cubic-bezier(0.55, 0.1, 0.3, 1) both;
+}
+
+::view-transition-old(lang-scan) {
+  display: none;
+}
+
+::view-transition-new(lang-scan) {
+  animation: none;
+}
+
+/* Los dos recorren lo mismo: la línea sale por abajo justo cuando termina el recorte. */
+@keyframes lang-reveal {
+  from { clip-path: inset(0 0 100%); }
+  to { clip-path: inset(0 0 -72px); }
+}
+
+@keyframes lang-scan {
+  from { transform: translate3d(0, -72px, 0); }
+  to { transform: translate3d(0, 100vh, 0); }
+}
+
+/* ---------- Nombre escrito a máquina ---------- */
+
+.typing-key {
+  --near: 0;
+  position: relative;
+  display: inline-block;
+  color: color-mix(in srgb, var(--accent) calc(var(--near) * 100%), var(--foreground));
+  text-shadow: 0 0 calc(14px + var(--near) * 20px) color-mix(in srgb, var(--accent) calc(var(--near) * 70%), rgba(255, 255, 255, 0.08));
+  transform: translate3d(calc((var(--i) - 4.5) * var(--exit) * 0.34em), calc(var(--near) * -0.09em), 0);
+  animation: key-press 560ms var(--ease-swift) backwards;
+  animation-delay: calc(var(--start) + var(--at));
+}
+
+/* Al salir del hero cada letra se separa con el bloque que la contiene. */
+.hero-content[data-scene] :is(h1, .typing-name, .typing-live, .split-word, .typing-key) {
+  --exit: inherit;
+}
+
+.hero-content[data-scene] .typing-key {
+  will-change: transform;
+}
+
+/* Cada tecla entra encendida en verde y se enfría hasta el blanco. */
+@keyframes key-press {
+  from {
+    visibility: hidden;
+    color: var(--accent);
+    text-shadow: 0 0 0.34em rgba(0, 255, 102, 0.85);
+    transform: translate3d(0, 0.07em, 0);
+  }
+}
+
+/* El cursor va pegado a la última tecla pulsada: cada letra lo muestra solo durante su turno. */
+.typing-key::after {
+  position: absolute;
+  top: 0.17em;
+  left: calc(100% + 0.08em);
+  width: 0.055em;
+  height: 0.82em;
+  content: "";
+  visibility: hidden;
+  background: var(--foreground);
+  box-shadow: 0 0 7px rgba(0, 217, 255, 0.35);
+  animation: caret-turn var(--hold) linear;
+  animation-delay: calc(var(--start) + var(--at));
+}
+
+.typing-key[data-last]::after {
+  animation: caret-blink 900ms step-end infinite;
+  animation-delay: calc(var(--start) + var(--at));
+}
+
+@keyframes caret-turn {
+  from, to { visibility: visible; }
+}
+
+@keyframes caret-blink {
+  0%, 100% { visibility: visible; }
+  50% { visibility: hidden; }
+}
+
+.typing-name[data-asleep] .typing-key::after,
+.scroll-cue[data-asleep] svg {
+  animation-play-state: paused;
+}
+
+html[data-intro="done"] .typing-live[data-replay="false"] .typing-key,
+html[data-intro="done"] .typing-live[data-replay="false"] .typing-key:not([data-last])::after {
+  animation: none;
+}
+
+html[data-intro="done"] .typing-live[data-replay="false"] .typing-key[data-last]::after {
+  animation-delay: 0ms;
+}
+
+/* ---------- Salida del hero ---------- */
+
+.hero-field-layer[data-scene] {
+  transform: translate3d(0, calc(var(--exit) * 126px), 0) scale(calc(1 + var(--exit) * 0.17));
+}
+
+/* La retícula se tumba hacia el horizonte según se deja atrás el hero. */
+.hero-grid[data-scene] {
+  transform: perspective(760px) translate3d(0, calc(var(--exit) * 20%), 0) rotateX(calc(var(--exit) * 62deg)) scale(calc(1 + var(--exit) * 0.8));
+  transform-origin: 50% 100%;
+}
+
+.hero-content[data-scene] {
+  opacity: calc(1 - clamp(0, (var(--exit) - 0.36) / 0.46, 1));
+  transform: translate3d(0, calc(var(--exit) * -82px), 0) scale(calc(1 - var(--exit) * 0.045));
+}
+
+:is(.hero-field-layer, .hero-grid, .hero-content)[data-scene] {
+  will-change: transform, opacity;
+}
+
+:is(.scroll-cue, .hero-coordinate)[data-scene] {
+  opacity: calc(1 - clamp(0, var(--exit) * 3.4, 1));
+}
+
+/* ---------- Haz que recorre el borde de las acciones principales ---------- */
+
+.beam {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding: 1px;
+  pointer-events: none;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.beam::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 130%;
+  aspect-ratio: 1;
+  margin: -65% 0 0 -65%;
+  content: "";
+  background: conic-gradient(transparent 0 76%, rgba(0, 217, 255, 0.85) 90%, #eafff4 98%, transparent 100%);
+  animation: spin 4.4s linear infinite;
+}
+
+/* ---------- Navegación ---------- */
+
+.roll {
+  display: block;
+  overflow: hidden;
+}
+
+.roll > span {
+  position: relative;
+  display: block;
+  transition: transform 420ms var(--ease-swift);
+}
+
+.roll > span::after {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  color: var(--accent);
+  content: attr(data-text);
+  content: attr(data-text) / "";
+}
+
+.nav-indicator {
+  position: absolute;
+  bottom: 0.1rem;
+  left: 0;
+  width: 100px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+  box-shadow: 0 0 10px rgba(0, 255, 102, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 50%;
+  transition: transform 520ms var(--ease-swift), opacity 240ms ease;
+}
+
+.scroll-progress {
+  position: absolute;
+  right: 0;
+  bottom: -2px;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+  pointer-events: none;
+  transform-origin: 0 50%;
+}
+
+@media (hover: hover) {
+  .nav-links a:hover .roll > span {
+    transform: translate3d(0, -100%, 0);
+  }
+}
+
+/* ---------- Títulos de sección ---------- */
+
+.section-heading h2 .split-unit {
+  display: inline-block;
+}
+
+.section-meta[data-scene] {
+  opacity: var(--p);
+  transform: translate3d(calc(var(--r) * -32px), 0, 0);
+}
+
+.section-heading[data-scene] .split-word {
+  clip-path: inset(-0.16em -0.12em -0.2em);
+}
+
+.section-heading .split-unit[data-scene] {
+  transform: translate3d(0, calc(var(--r) * var(--r) * 132%), 0) rotate(calc(var(--r) * 8deg));
+  transform-origin: 0 100%;
+}
+
+/* La regla se traza con una cabeza brillante que se apaga al llegar. */
+.section-rule {
+  position: relative;
+  overflow: hidden;
+}
+
+.section-rule::before,
+.section-rule[data-scene]::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.section-rule::before {
+  background: linear-gradient(90deg, var(--accent), rgba(0, 217, 255, 0.22) 34%, transparent 84%);
+}
+
+.section-rule[data-scene]::before {
+  --p: inherit;
+  transform: scaleX(var(--p));
+  transform-origin: 0 50%;
+}
+
+.section-rule[data-scene]::after {
+  --p: inherit;
+  background: linear-gradient(90deg, transparent calc(100% - 160px), #eafff4);
+  opacity: min(1, calc((1 - var(--p)) * 6));
+  transform: translate3d(calc((var(--p) - 1) * 100%), 0, 0);
+}
+
+/* Numeral de sección en contorno: asoma por detrás de la regla. */
+.section-ghost::before {
+  display: block;
+  content: attr(data-index);
+}
+
+.section-ghost[data-scene]::before {
+  --p: inherit;
+  transform: translate3d(0, calc((1 - var(--p)) * 92%), 0);
+}
+
+/* ---------- Sobre mí ---------- */
+
+/* Luz de lectura: las palabras se encienden al ritmo del scroll. */
+.reading .split-unit[data-scene] {
+  opacity: calc(0.13 + var(--p) * 0.87);
+}
+
+.about-copy strong {
+  background: linear-gradient(90deg, var(--accent), var(--accent-secondary)) 0 100% / calc(var(--p) * 100%) 1px no-repeat;
+}
+
+.about-quote::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
+  content: "";
+  background: linear-gradient(90deg, var(--accent-secondary), var(--border) 40%);
+}
+
+.about-quote[data-scene]::before {
+  --p: inherit;
+  transform: scaleX(var(--p));
+  transform-origin: 0 50%;
+}
+
+/* ---------- Órbitas ---------- */
+
+.orbit {
+  position: absolute;
+  border: 1px dashed rgba(0, 217, 255, 0.34);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* El satélite vive en una capa del tamaño de la órbita: girarla lo lleva por el borde. */
+.orbit > i {
+  position: absolute;
+  inset: 0;
+  animation: spin var(--period, 24s) linear infinite;
+}
+
+.orbit > i::before {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  content: "";
+  background: var(--satellite, var(--accent-secondary));
+  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--satellite, var(--accent-secondary)) 45%, transparent);
+}
+
+.orbit[data-asleep] > i,
+.beam[data-asleep]::before {
+  display: none;
+}
+
+.about-mark .orbit {
+  rotate: calc(var(--travel) * var(--sweep) * 1deg);
+}
+
+.about-mark img {
+  transform: translate3d(0, calc((0.5 - var(--travel)) * 44px), 0);
+}
+
+/* ---------- Tecnologías ---------- */
+
+/* Cada cinta entra desde el lado hacia el que avanza. */
+.technology-row[data-scene] {
+  opacity: min(1, calc(var(--p) * 1.6));
+  transform: translate3d(calc(var(--r) * var(--r) * var(--dir) * 22%), 0, 0);
+  will-change: transform, opacity;
+}
+
+/* ---------- Proyectos ---------- */
+
+/* La tarjeta se levanta desde el suelo mientras entra. */
+.project-reveal[data-scene] {
+  opacity: min(1, calc(var(--p) * 2.4));
+  transform: perspective(1400px) translate3d(0, calc(var(--r) * var(--r) * 96px), 0) rotateX(calc(var(--r) * 15deg)) scale(calc(1 - var(--r) * 0.05));
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+}
+
+.project-image-wrap {
+  --shift: 34px;
+  transform:
+    translate3d(
+      calc(var(--ry, 0) * -1.5px),
+      calc((0.5 - var(--travel)) * var(--shift) + var(--rx, 0) * 1.5px),
+      0
+    )
+    scale(1.045);
+}
+
+@media (max-width: 960px) {
+  .project-image-wrap {
+    --shift: 18px;
+  }
+}
+
+/* Cortina de escaneo: baja y descubre la imagen con una línea de luz en el filo. */
+.project-curtain {
+  display: none;
+}
+
+.project-curtain[data-scene] {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  background: #020403;
+  transform: translate3d(0, calc(var(--p) * 101%), 0);
+}
+
+.project-curtain[data-scene]::before {
+  --p: inherit;
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 64px;
+  border-bottom: 1px solid var(--accent);
+  content: "";
+  background: linear-gradient(to top, rgba(0, 255, 102, 0.3), rgba(0, 217, 255, 0.06) 55%, transparent);
+  opacity: min(1, calc((1 - var(--p)) * 5));
+}
+
+.project-copy li[data-scene] {
+  opacity: var(--p);
+  transform: translate3d(calc(var(--r) * 14px), 0, 0);
+}
+
+/* ---------- Servicios ---------- */
+
+.service-reveal::before {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  content: "";
+  background: var(--border);
+}
+
+.service-reveal[data-scene]::before {
+  --p: inherit;
+  transform: scaleX(var(--p));
+  transform-origin: calc(50% - var(--dir) * -50%) 50%;
+}
+
+@keyframes arrow-through {
+  0% { transform: translate3d(0, 0, 0); }
+  46% { transform: translate3d(110%, -110%, 0); }
+  47% { transform: translate3d(-110%, 110%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* ---------- Contacto ---------- */
+
+.contact-lead .split-unit {
+  display: inline-block;
+}
+
+.contact-lead[data-scene] .split-word {
+  clip-path: inset(-0.14em -0.1em -0.2em);
+}
+
+.contact-lead .split-unit[data-scene] {
+  transform: translate3d(0, calc(var(--r) * var(--r) * 130%), 0);
+}
+
+/* ---------- Pie ---------- */
+
+.footer-wordmark .split-unit {
+  display: inline-block;
+}
+
+.footer-wordmark[data-scene] .split-word {
+  clip-path: inset(-0.1em -0.1em 0);
+}
+
+.footer-wordmark .split-unit[data-scene] {
+  transform: translate3d(0, calc(var(--r) * var(--r) * 104%), 0);
+}
+
+/* ---------- Retícula y lente ---------- */
+
+.reticle {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: none;
+  pointer-events: none;
+}
+
+.reticle-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border: 0 solid var(--accent-secondary);
+  opacity: 0.6;
+  transition: opacity 200ms ease, border-color 200ms ease;
+  will-change: transform;
+}
+
+.reticle-corner:nth-child(1) { border-width: 1px 0 0 1px; }
+.reticle-corner:nth-child(2) { margin-left: -8px; border-width: 1px 1px 0 0; }
+.reticle-corner:nth-child(3) { margin-top: -8px; border-width: 0 0 1px 1px; }
+.reticle-corner:nth-child(4) { margin: -8px 0 0 -8px; border-width: 0 1px 1px 0; }
+
+.reticle[data-state="locked"] .reticle-corner {
+  border-color: var(--accent);
+  opacity: 1;
+}
+
+.reticle[data-state="hidden"] .reticle-corner {
+  opacity: 0;
+}
+
+.reticle-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.28rem 0.55rem;
+  background: var(--accent);
+  clip-path: inset(0 100% 0 0);
+  color: #001508;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.35;
+  white-space: nowrap;
+  transition: clip-path 300ms var(--ease-swift);
+  will-change: transform;
+}
+
+.reticle[data-label] .reticle-label {
+  clip-path: inset(0);
+}
+
+.section-lens {
+  --lens-cell: 42px;
+  --lens-size: 540px;
+  position: absolute;
+  top: calc(var(--lens-size) / -2);
+  left: calc(var(--lens-size) / -2);
+  z-index: -1;
+  display: none;
+  overflow: hidden;
+  width: var(--lens-size);
+  height: var(--lens-size);
+  mask-image: radial-gradient(closest-side, #000, rgba(0, 0, 0, 0.45) 45%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 420ms ease;
+  will-change: transform;
+}
+
+.section-lens::before {
+  position: absolute;
+  inset: 0 calc(var(--lens-cell) * -1) calc(var(--lens-cell) * -1) 0;
+  content: "";
+  background-image:
+    linear-gradient(rgba(0, 255, 102, 0.13) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 217, 255, 0.13) 1px, transparent 1px);
+  background-size: var(--lens-cell) var(--lens-cell);
+  transform: translate3d(var(--ox, 0), var(--oy, 0), 0);
+  will-change: transform;
+}
+
+.section-lens[data-on] {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .reticle,
+  .section-lens {
+    display: block;
+  }
+}
+
+/* ---------- Movimiento reducido ---------- */
+
+/*
+ * Se conservan la escritura del nombre y la cinta que responde al scroll (ver README);
+ * el resto del contenido aparece de inmediato y no queda movimiento continuo.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .brand img,
+  .nav-links li:not(.nav-indicator),
+  .navbar-actions,
+  [data-enter],
+  .hero-coordinate,
+  .hero-description .split-unit,
+  .orbit > i,
+  .beam::before,
+  .scroll-cue svg {
+    animation: none;
+  }
+
+  .typing-live {
+    --start: 160ms !important;
+  }
+}
