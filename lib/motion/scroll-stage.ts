@@ -22,6 +22,8 @@ type Scene = SceneRange & {
   top: number;
   height: number;
   value: number;
+  /** Tope del progreso mientras la escena repite su entrada; 1 el resto del tiempo. */
+  gate: number;
   onProgress: (value: number) => void;
 };
 
@@ -29,10 +31,13 @@ const SMOOTHING_MS = 110;
 /** Retraso máximo de la inercia, en viewports: en un salto largo el contenido se ve pasar. */
 const MAX_LAG = 0.12;
 const SETTLED_PX = 0.15;
+const REPLAY_MS = 900;
 
 const scenes = new Set<Scene>();
 const pending = new Set<Scene>();
 const waiting = new Set<() => void>();
+/** Escenas que repiten su entrada y el instante en que empieza cada una. */
+const replays = new Map<Scene, number>();
 
 /** Scroll suavizado en px y el real, al que persigue. */
 let current = 0;
@@ -65,7 +70,7 @@ function resolveScene(scene: Scene) {
 }
 
 function renderScene(scene: Scene) {
-  const value = resolveScene(scene);
+  const value = Math.min(resolveScene(scene), scene.gate);
   if (value === scene.value) return;
   scene.value = value;
   scene.onProgress(value);
@@ -78,14 +83,22 @@ function setRushing(value: boolean) {
   waiting.clear();
 }
 
-function tick({ delta }: FrameData) {
+function advanceReplays(now: number) {
+  replays.forEach((start, scene) => {
+    scene.gate = 1 - (1 - clamp((now - start) / REPLAY_MS)) ** 3;
+    if (scene.gate === 1) replays.delete(scene);
+  });
+}
+
+function tick({ delta, timestamp }: FrameData) {
+  advanceReplays(timestamp);
   const eased = current + (target - current) * (1 - Math.exp(-delta / SMOOTHING_MS));
   const slack = viewport * MAX_LAG;
   current = clamp(eased, target - slack, target + slack);
 
   const lag = Math.abs(target - current);
-  if (lag < SETTLED_PX) {
-    current = target;
+  if (lag < SETTLED_PX) current = target;
+  if (current === target && !replays.size) {
     running = false;
     cancelFrame(tick);
   }
@@ -94,14 +107,19 @@ function tick({ delta }: FrameData) {
   scenes.forEach(renderScene);
 }
 
-function onScroll() {
-  target = window.scrollY;
+function run() {
   if (running) return;
   running = true;
   frame.update(tick, true);
 }
 
-function remeasure() {
+function onScroll() {
+  target = window.scrollY;
+  run();
+}
+
+/** Vuelve a medir las escenas; hace falta cuando se recolocan sin cambiar la altura de la página. */
+export function remeasureScenes() {
   measureViewport();
   scenes.forEach(measureScene);
   scenes.forEach(renderScene);
@@ -113,16 +131,16 @@ function connect() {
   target = window.scrollY;
   current = target;
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", remeasure);
+  window.addEventListener("resize", remeasureScenes);
   // La altura de la página cambia con las fuentes, el idioma o el ancho disponible.
-  resizeObserver = new ResizeObserver(remeasure);
+  resizeObserver = new ResizeObserver(remeasureScenes);
   resizeObserver.observe(document.body);
 }
 
 function disconnectIfIdle() {
   if (scenes.size || !resizeObserver) return;
   window.removeEventListener("scroll", onScroll);
-  window.removeEventListener("resize", remeasure);
+  window.removeEventListener("resize", remeasureScenes);
   resizeObserver.disconnect();
   resizeObserver = null;
   cancelFrame(tick);
@@ -144,7 +162,7 @@ export function registerScene(
   onProgress: (value: number) => void,
 ) {
   connect();
-  const scene: Scene = { ...range, element, onProgress, top: 0, height: 0, value: -1 };
+  const scene: Scene = { ...range, element, onProgress, top: 0, height: 0, value: -1, gate: 1 };
   scenes.add(scene);
   if (!pending.size) queueMicrotask(flushPending);
   pending.add(scene);
@@ -152,8 +170,19 @@ export function registerScene(
   return () => {
     scenes.delete(scene);
     pending.delete(scene);
+    replays.delete(scene);
     disconnectIfIdle();
   };
+}
+
+/** Repite la entrada de un elemento que acaba de aparecer, como si llegara con el scroll. */
+export function replayScene(element: Element, delay = 0) {
+  const scene = Array.from(scenes).find((candidate) => candidate.element === element);
+  if (!scene) return;
+  scene.gate = 0;
+  replays.set(scene, performance.now() + delay);
+  renderScene(scene);
+  run();
 }
 
 /**

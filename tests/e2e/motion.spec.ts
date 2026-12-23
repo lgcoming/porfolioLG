@@ -24,6 +24,8 @@ async function placeAt(target: Locator, fraction: number) {
   }, fraction);
 }
 
+const shownProjects = (page: Page) => page.locator(".project-case").filter({ visible: true });
+
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
 });
@@ -49,6 +51,66 @@ test("cada tarjeta entra con el scroll y suelta sus transformaciones al asentars
   // Al subir, la entrada se deshace.
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(card).toHaveAttribute("data-scene", "");
+});
+
+test("cada filtro muestra los proyectos que anuncia y lo deja todo asentado", async ({ page }) => {
+  await open(page);
+  const filters = page.getByRole("group", { name: "Filtrar proyectos por tecnología" });
+  const settled = async () => {
+    await expect.poll(() => shownProjects(page).evaluateAll((cards) => cards.filter((card) => (
+      card.getAnimations().length || getComputedStyle(card).opacity !== "1"
+    )).length)).toBe(0);
+    // La página ha cambiado de alto: la barra de la cabecera tiene que enterarse sin mover el scroll.
+    await expect.poll(() => page.evaluate(() => {
+      const bar = new DOMMatrix(getComputedStyle(document.querySelector(".scroll-progress")!).transform).a;
+      const { scrollHeight, clientHeight } = document.documentElement;
+      return Math.abs(bar - window.scrollY / (scrollHeight - clientHeight));
+    })).toBeLessThan(0.002);
+  };
+  await placeAt(filters, 0.3);
+
+  // Cada cambio llega con el anterior todavía en movimiento.
+  for (const chip of await filters.getByRole("button").all()) {
+    await chip.click();
+    await expect(chip).toHaveAttribute("aria-pressed", "true");
+    await expect(filters.locator("[aria-pressed='true']")).toHaveCount(1);
+    await expect(shownProjects(page)).toHaveCount(Number(await chip.locator(".filter-count").textContent()));
+  }
+  await settled();
+
+  await filters.getByRole("button", { name: "WooCommerce" }).click();
+  await expect(shownProjects(page).getByRole("heading")).toHaveText([
+    "Pijamas Mujer", "Colchonfy", "VonLippe Design", "Camisetas Mundial",
+  ]);
+  await expect(page.locator("#projects [aria-live]")).toHaveText("Proyectos visibles: 4");
+
+  // Ida y vuelta antes de que terminen de apagarse las que iban a salir.
+  await filters.evaluate(async (group) => {
+    const press = (name: string) => Array.from(group.querySelectorAll("button"))
+      .find((button) => button.textContent?.startsWith(name))?.click();
+    press("Tailwind CSS");
+    await new Promise(requestAnimationFrame);
+    press("WooCommerce");
+  });
+  await expect(shownProjects(page)).toHaveCount(4);
+  await settled();
+});
+
+test("el filtro elegido se conserva al cambiar de idioma y se quita al volver a pulsarlo", async ({ page }) => {
+  await open(page);
+  const chip = page.locator(".filter-chip", { hasText: "WooCommerce" });
+  await chip.click();
+  await expect(shownProjects(page)).toHaveCount(4);
+
+  await page.locator(".lang-switch a[hreflang='en']").click();
+  await expect(page).toHaveURL(/\/en$/);
+  await expect(page.getByRole("group", { name: "Filter projects by technology" })).toBeVisible();
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  await expect(shownProjects(page)).toHaveCount(4);
+
+  await chip.press("Enter");
+  await expect(page.getByRole("button", { name: "All", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(shownProjects(page)).toHaveCount(12);
 });
 
 test("elegir un servicio propone su nombre como asunto sin pisar lo escrito", async ({ page }) => {
@@ -182,6 +244,12 @@ test("con movimiento reducido todo el contenido está en su sitio desde el princ
     }).map((element) => element.className || element.tagName),
   );
   expect(hidden).toEqual([]);
+
+  await page.locator(".filter-chip", { hasText: "WooCommerce" }).click();
+  expect(await page.locator(".project-case").evaluateAll(
+    (cards) => cards.flatMap((card) => card.getAnimations({ subtree: true })).length,
+  )).toBe(0);
+  await expect(shownProjects(page)).toHaveCount(4);
 });
 
 test.describe("sin JavaScript", () => {
@@ -196,6 +264,8 @@ test.describe("sin JavaScript", () => {
       await expect(piece).toHaveCSS("transform", "none");
     }
     await expect(page.locator(".project-curtain").first()).toBeHidden();
+    await expect(page.locator(".project-filter")).toBeHidden();
+    await expect(shownProjects(page)).toHaveCount(12);
   });
 });
 

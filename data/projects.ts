@@ -130,3 +130,17 @@ export const projects = [
     stack: ["WordPress", "Elementor", "PHP", "Yoast SEO", "HTML5", "CSS3", "JS"],
   },
 ] as const satisfies readonly LocalizedProject[];
+
+type Technology = (typeof projects)[number]["stack"][number];
+
+/**
+ * Filtros de la sección, cada uno con las tecnologías que agrupa. Se han elegido para que
+ * cada ficha muestre una selección distinta: React y Next.js coinciden en los mismos proyectos.
+ */
+export const projectFilters = [
+  { label: "React + Next.js", technologies: ["React", "Next.js"] },
+  { label: "Tailwind CSS", technologies: ["Tailwind CSS"] },
+  { label: "WordPress", technologies: ["WordPress"] },
+  { label: "WooCommerce", technologies: ["WooCommerce"] },
+  { label: "Elementor", technologies: ["Elementor"] },
+] as const satisfies readonly { label: string; technologies: readonly Technology[] }[];

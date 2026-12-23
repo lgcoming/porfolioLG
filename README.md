@@ -77,6 +77,7 @@ Las animaciones se ejecutan desde la primera carga en escritorio y móvil, sin b
 
 - **Entrada.** Se ve una vez por visita (lib/motion/intro.ts): no se repite al cambiar de idioma ni al recargar a mitad de página.
 - **Scroll.** Un único bucle (lib/motion/scroll-stage.ts) suaviza el scroll y publica el progreso de cada escena en una variable CSS. Para animar una pieza, envuélvela en `<ScrollScene>` y escribe su transformación en app/motion.css a partir de `--p` (0 oculta, 1 en su sitio), siempre bajo `[data-scene]`: esa marca desaparece al terminar, así que una pieza asentada no tiene coste y sin JavaScript el contenido se ve entero. Con `pieces`, la escena reparte su progreso entre elementos de su interior, a la vez o escalonados. Los detalles que piden fijarse (rótulos que se descifran, tarjeta encendida en táctil) esperan con `whenCalm` a que el scroll baje de velocidad.
+- **Filtro de proyectos.** components/ui/ProjectBrowser.tsx oculta las tarjetas que no tocan y lib/motion/reflow.ts mueve las demás a su nuevo hueco. Las fichas salen de `projectFilters` (data/projects.ts): un proyecto nuevo aparece en las que comparten alguna tecnología de su `stack`.
 - **Puntero.** components/motion/pointer/ contiene la retícula, la lente y la luz de tarjetas y servicios (solo con ratón) y el foco táctil del móvil.
 
 Con `prefers-reduced-motion` el contenido aparece directamente en su sitio, sin entrada, escenas ni efectos de puntero. Se mantienen a propósito el nombre escrito letra a letra, las cintas movidas por el scroll y la deriva lenta de la red.

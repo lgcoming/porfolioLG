@@ -881,6 +881,69 @@ button {
   padding-inline: var(--page-x);
 }
 
+/* ---------- Filtro de proyectos ---------- */
+
+.project-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  /* Cierra parte del hueco del encabezado: el filtro pertenece a la rejilla. */
+  margin-block: calc(clamp(1rem, 1.6vw, 1.5rem) * -1) clamp(1.75rem, 2.8vw, 2.5rem);
+}
+
+.filter-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.6rem 0.95rem;
+  border: 1px solid rgba(230, 255, 241, 0.16);
+  background: transparent;
+  color: #a9b3af;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease;
+}
+
+.filter-chip:hover {
+  border-color: rgba(0, 217, 255, 0.55);
+}
+
+.filter-chip:is(:hover, [aria-pressed="true"]) {
+  color: var(--foreground);
+}
+
+.filter-label,
+.filter-count {
+  position: relative;
+}
+
+.filter-count {
+  color: var(--accent-secondary);
+  font-size: 0.6875rem;
+}
+
+.filter-chip[aria-pressed="true"] .filter-count {
+  color: var(--accent);
+}
+
+/* Marca de la ficha activa: viaja de una a otra. */
+.filter-marker {
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--accent);
+  background: linear-gradient(105deg, rgba(0, 255, 102, 0.16), rgba(0, 217, 255, 0.08));
+}
+
+/* Sin JavaScript no hay nada que filtrar. */
+@media (scripting: none) {
+  .project-filter {
+    display: none;
+  }
+}
+
 .projects-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

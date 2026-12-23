@@ -527,6 +527,11 @@ html[data-intro="done"] .typing-live[data-replay="false"] .typing-key[data-last]
 
 /* ---------- Proyectos ---------- */
 
+.filter-chip[data-scene] {
+  opacity: var(--p);
+  transform: translate3d(0, calc(var(--r) * 20px), 0);
+}
+
 /* La tarjeta se levanta desde el suelo mientras entra. */
 .project-reveal[data-scene] {
   opacity: min(1, calc(var(--p) * 2.4));

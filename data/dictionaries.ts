@@ -79,6 +79,11 @@ const es = {
     cta: "VER PROYECTO ↗",
     cursor: "VER ↗",
     stackLabel: "Tecnologías utilizadas",
+    filter: {
+      label: "Filtrar proyectos por tecnología",
+      all: "Todos",
+      status: "Proyectos visibles:",
+    },
   },
   services: {
     eyebrow: "CAPACIDADES",
@@ -193,6 +198,11 @@ const en: Dictionary = {
     cta: "VIEW PROJECT ↗",
     cursor: "VIEW ↗",
     stackLabel: "Technologies used",
+    filter: {
+      label: "Filter projects by technology",
+      all: "All",
+      status: "Projects shown:",
+    },
   },
   services: {
     eyebrow: "CAPABILITIES",

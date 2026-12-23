@@ -19,7 +19,9 @@ export function pageTop(element: HTMLElement) {
  * ahí mismo aunque el texto anterior haya cambiado de largo, como al traducir la página.
  */
 export function holdReadingPosition() {
-  const landmarks = () => Array.from(document.querySelectorAll<HTMLElement>(LANDMARKS));
+  // Los proyectos que oculta el filtro no ocupan sitio.
+  const landmarks = () => Array.from(document.querySelectorAll<HTMLElement>(LANDMARKS))
+    .filter(({ offsetParent }) => offsetParent);
   const line = window.scrollY + window.innerHeight * READING_LINE;
   const tops = landmarks().map(pageTop);
   const index = tops.findLastIndex((top) => top <= line);
