@@ -1,8 +1,7 @@
 import type { MetadataRoute } from "next";
 import { projects } from "@/data/projects";
 import { casePath, inEveryLocale, localePath, locales, type Locale } from "@/lib/i18n";
-
-const siteUrl = "https://lgcomin.com";
+import { siteUrl } from "@/lib/site";
 
 /** Una página en todos sus idiomas, cada uno enlazado con los demás. */
 function inAllLanguages(

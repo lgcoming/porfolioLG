@@ -699,6 +699,30 @@ html[data-intro="done"] .typing-live[data-replay="false"] .typing-key[data-last]
   100% { transform: translate3d(0, 0, 0); }
 }
 
+/* ---------- Cómo trabajo ---------- */
+
+.process-line[data-scene]::before {
+  --p: inherit;
+  transform: scaleX(var(--p));
+  transform-origin: 0 0;
+}
+
+.process-step[data-scene] {
+  opacity: min(1, calc(var(--p) * 1.5));
+  transform: translate3d(0, calc(var(--r) * var(--r) * 56px), 0);
+  will-change: transform, opacity;
+}
+
+@media (max-width: 960px) {
+  .process-line[data-scene]::before {
+    transform: scaleY(var(--p));
+  }
+
+  .process-step[data-scene] {
+    transform: translate3d(calc(var(--r) * var(--r) * 40px), 0, 0);
+  }
+}
+
 /* ---------- Contacto ---------- */
 
 .contact-lead .split-unit {

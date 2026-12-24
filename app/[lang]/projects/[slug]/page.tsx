@@ -11,6 +11,7 @@ import { caseStudies } from "@/data/case-studies";
 import { getDictionary } from "@/data/dictionaries";
 import { filtersOf, localizeProject, projects } from "@/data/projects";
 import { casePath, hasLocale, inEveryLocale, localePath, type Locale } from "@/lib/i18n";
+import { siteUrl } from "@/lib/site";
 import type { Project } from "@/types/content";
 
 // Solo existen las fichas de `data/projects.ts`; cualquier otra dirección devuelve 404.
@@ -73,8 +74,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 const getStructuredData = (locale: Locale, project: Project, path: string, sectionName: string) => {
-  const url = `https://lgcomin.com${path}`;
-  const home = `https://lgcomin.com${localePath(locale)}`;
+  const url = `${siteUrl}${path}`;
+  const home = `${siteUrl}${localePath(locale)}`;
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -85,8 +86,8 @@ const getStructuredData = (locale: Locale, project: Project, path: string, secti
         name: project.title,
         description: project.description,
         inLanguage: locale,
-        isPartOf: { "@id": "https://lgcomin.com/#website" },
-        author: { "@type": "Person", "@id": "https://lgcomin.com/#person", name: "Luis Gomez", url: home },
+        isPartOf: { "@id": `${siteUrl}/#website` },
+        author: { "@type": "Person", "@id": `${siteUrl}/#person`, name: "Luis Gomez", url: home },
         about: project.href ? { "@type": "WebSite", name: project.title, url: project.href } : undefined,
       },
       {

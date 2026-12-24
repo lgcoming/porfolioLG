@@ -51,5 +51,10 @@ export type Service = {
   openEnded?: boolean;
 };
 
+export type ProcessStep = {
+  title: Localized;
+  description: Localized;
+};
+
 /** Texto con fragmentos destacados; cada tono tiene su propio estilo. */
 export type RichText = readonly (string | { text: string; tone: "strong" | "code" | "ai" | "security" })[];

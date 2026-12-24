@@ -3,9 +3,11 @@ import { JetBrains_Mono, Quantico } from "next/font/google";
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/data/dictionaries";
 import { hasLocale, localePath, locales } from "@/lib/i18n";
+import { siteUrl } from "@/lib/site";
 import "../globals.css";
 import "../motion.css";
 import "../case.css";
+import "../assistant.css";
 
 const mono = JetBrains_Mono({
   subsets: ["latin"],
@@ -19,8 +21,6 @@ const display = Quantico({
   variable: "--font-display",
   display: "swap",
 });
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lgcomin.com";
 
 // Solo existen los idiomas declarados; cualquier otro segmento devuelve 404.
 export const dynamicParams = false;

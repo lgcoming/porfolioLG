@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
+import { Assistant } from "@/components/assistant/Assistant";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { InteractionLayer } from "@/components/motion/InteractionLayer";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { getDictionary } from "@/data/dictionaries";
+import { isAssistantEnabled } from "@/lib/assistant/enabled";
 import { localePath, type Locale } from "@/lib/i18n";
 
 type PageShellProps = {
@@ -32,6 +34,7 @@ export function PageShell({ locale, paths, structuredData, children }: PageShell
       <main id="main-content">{children}</main>
       <Footer copy={dictionary.footer} base={base} />
       <BackToTop label={dictionary.backToTop} />
+      {isAssistantEnabled() ? <Assistant locale={locale} base={base} copy={dictionary.assistant} /> : null}
       <InteractionLayer />
       <script
         type="application/ld+json"

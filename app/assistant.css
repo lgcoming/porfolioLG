@@ -1,0 +1,265 @@
+/* Asistente de IA: botón fijo y panel de chat. */
+
+.assistant-launcher {
+  --edge: clamp(1rem, 2.5vw, 2.25rem);
+  position: fixed;
+  right: var(--edge);
+  bottom: var(--edge);
+  z-index: 97;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  height: 52px;
+  padding-inline: 1rem;
+  border: 1px solid rgba(0, 255, 102, 0.5);
+  background: #020503;
+  color: var(--foreground);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.assistant-launcher svg {
+  color: var(--accent);
+}
+
+.assistant-launcher:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 20px rgba(0, 255, 102, 0.14);
+}
+
+/* El botón de volver arriba le cede la esquina y se coloca encima. */
+body:has(.assistant-launcher) .back-to-top {
+  bottom: calc(clamp(1rem, 2.5vw, 2.25rem) + 52px + 0.75rem);
+}
+
+.assistant-panel {
+  --edge: clamp(1rem, 2.5vw, 2.25rem);
+  position: fixed;
+  right: var(--edge);
+  bottom: calc(var(--edge) + 52px + 0.75rem);
+  z-index: 96;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  width: min(420px, 100vw - 2 * var(--edge));
+  height: min(600px, 100dvh - var(--header-height) - var(--edge) - 52px - 1.5rem);
+  border: 1px solid var(--border);
+  background: #000;
+  box-shadow: 0 0 44px rgba(0, 217, 255, 0.07), 0 24px 60px rgba(0, 0, 0, 0.8);
+}
+
+.assistant-panel:focus {
+  outline: 0;
+}
+
+/* Las mismas esquinas que enmarcan el formulario. */
+.assistant-panel::before,
+.assistant-panel::after {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 0 solid var(--accent);
+  content: "";
+  pointer-events: none;
+}
+
+.assistant-panel::before {
+  top: -1px;
+  left: -1px;
+  border-width: 1px 0 0 1px;
+}
+
+.assistant-panel::after {
+  right: -1px;
+  bottom: -1px;
+  border-color: var(--accent-secondary);
+  border-width: 0 1px 1px 0;
+}
+
+.assistant-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.assistant-header h2 {
+  margin: 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.assistant-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding-block: 0.3rem;
+  color: var(--accent-secondary);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.assistant-contact:hover {
+  color: var(--accent);
+}
+
+.assistant-log {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.15rem;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  scrollbar-color: rgba(0, 255, 102, 0.3) transparent;
+  scrollbar-width: thin;
+}
+
+.assistant-log:focus-visible {
+  outline-offset: -2px;
+}
+
+.assistant-log p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.assistant-turn {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.assistant-answer {
+  padding-left: 0.9rem;
+  border-left: 1px solid var(--accent);
+  color: #d5dcd8;
+}
+
+.assistant-question {
+  justify-self: end;
+  max-width: 88%;
+  padding: 0.55rem 0.8rem;
+  background: rgba(0, 217, 255, 0.09);
+  color: var(--foreground);
+}
+
+.assistant-thinking {
+  color: var(--accent);
+  animation: assistant-wait 1.4s ease-in-out infinite;
+}
+
+@keyframes assistant-wait {
+  50% { opacity: 0.4; }
+}
+
+.assistant-failure {
+  color: #ff8a98;
+}
+
+.assistant-suggestions {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assistant-suggestions button {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: #c8cfcc;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease;
+}
+
+.assistant-suggestions button:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.assistant-form {
+  display: grid;
+  grid-template-columns: 1fr 48px;
+  border-top: 1px solid var(--border);
+}
+
+.assistant-form input {
+  min-width: 0;
+  height: 52px;
+  padding-inline: 1.15rem;
+  border: 0;
+  outline-offset: -2px;
+  background: transparent;
+  /* Con menos de 16 px, iOS amplía la página al enfocar el campo. */
+  font-size: 1rem;
+}
+
+.assistant-form input::placeholder {
+  color: #74807b;
+  opacity: 1;
+}
+
+.assistant-form button {
+  display: grid;
+  place-items: center;
+  outline-offset: -2px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.assistant-form button:disabled {
+  color: #56615c;
+  cursor: default;
+}
+
+.assistant-note {
+  margin: 0;
+  padding: 0.6rem 1.15rem 0.75rem;
+  border-top: 1px solid var(--border);
+  color: var(--foreground-muted);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 520px) {
+  .assistant-launcher {
+    --edge: 1rem;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+  }
+
+  .assistant-launcher span {
+    display: none;
+  }
+
+  body:has(.assistant-launcher) .back-to-top {
+    bottom: calc(1rem + 46px + 0.6rem);
+  }
+
+  .assistant-panel {
+    --edge: 1rem;
+    bottom: calc(var(--edge) + 46px + 0.6rem);
+    height: min(600px, 100dvh - var(--header-height) - 46px - 2.4rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-thinking {
+    animation: none;
+  }
+}

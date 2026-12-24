@@ -15,6 +15,8 @@ test("renders the complete portfolio and a page for every project", async ({ pag
   await expect(page.getByRole("heading", { name: "Tecnologías" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Proyectos", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Servicios" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cómo trabajo" })).toBeVisible();
+  await expect(page.locator(".process-step h3")).toHaveCount(4);
   await expect(page.getByRole("heading", { name: "Contacto", exact: true })).toBeVisible();
   await expect(page.locator(".contact-lead")).toHaveText("¿Tienes una idea o proyecto en mente?");
   await expect(page.getByText("El envío se completa desde tu aplicación de correo.")).toHaveCount(0);
@@ -218,7 +220,7 @@ test("desktop annotations own their responsive tokens", async ({ page }, testInf
   await page.goto("/");
 
   const layout = await page.evaluate(() => {
-    const sectionIds = ["about", "technologies", "projects", "services", "contact"];
+    const sectionIds = ["about", "technologies", "projects", "services", "process", "contact"];
     const sections = sectionIds.map((id) => {
       const section = document.getElementById(id)!;
       const heading = section.querySelector<HTMLElement>(".section-heading h2")!;

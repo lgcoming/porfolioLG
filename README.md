@@ -8,6 +8,7 @@ Portfolio personal de Luis Gómez. Está construido con Next.js y se centra en d
 - React 19 y Motion para las interacciones y las transiciones ligadas al scroll.
 - Canvas 2D nativo para el fondo ambiental del hero.
 - Resend y Zod para el formulario de contacto.
+- API de Claude (SDK oficial de Anthropic) para el asistente, que es opcional.
 - Playwright, ESLint y TypeScript para las comprobaciones automatizadas.
 
 ## Puesta en marcha
@@ -31,7 +32,8 @@ Define estas variables en .env.local y en el proveedor de despliegue:
 | RESEND_API_KEY | Clave privada para enviar los mensajes. |
 | CONTACT_TO_EMAIL | Dirección que recibe los mensajes. Si falta, se usa el correo definido en data/contact.ts. |
 | CONTACT_FROM_EMAIL | Remitente verificado en Resend. Durante pruebas se puede usar onboarding@resend.dev. |
-| NEXT_PUBLIC_SITE_URL | URL pública para metadatos, sitemap y enlaces canónicos. |
+| ANTHROPIC_API_KEY | Opcional. Enciende el asistente de IA; sin ella no aparece en la web. |
+| ASSISTANT_MODEL | Opcional. Modelo del asistente; por defecto, claude-opus-5-6. |
 
 No incluyas secretos en el repositorio. Consulta [.env.example](./.env.example) para los valores de muestra.
 
@@ -57,16 +59,17 @@ pnpm build
 ## Estructura
 
 ~~~text
-app/              Rutas, metadatos, estilos globales y API de contacto
+app/              Rutas, metadatos, estilos globales y las API de contacto y del asistente
 components/
   sections/       Secciones de la portada
   case/           Bloques de la ficha de un proyecto
+  assistant/      Botón y chat del asistente de IA
   motion/         Escenas de scroll, typing, cintas, red de partículas (field/) y puntero (pointer/)
   ui/             Formulario, acciones y navegación auxiliar
-data/             Fuente única de proyectos, fichas, servicios, tecnologías y contacto
-lib/              Idiomas, validación, cliente de Resend y motor de movimiento (motion/)
+data/             Fuente única de proyectos, fichas, servicios, proceso, tecnologías y contacto
+lib/              Idiomas, validación, asistente (assistant/), cliente de Resend y motor de movimiento (motion/)
 public/projects/  Logotipo y capturas reales de cada proyecto
-tests/e2e/        Cobertura de navegación, fichas, motion, formulario y responsive
+tests/e2e/        Cobertura de navegación, fichas, motion, formulario, asistente y responsive
 docs/             Investigación y dirección visual del portfolio
 ~~~
 
@@ -104,6 +107,18 @@ Con `prefers-reduced-motion` el contenido aparece directamente en su sitio, sin 
 
 POST /api/contact valida el contenido con Zod, limita los intentos, rechaza bots mediante honeypot y tiempo mínimo de interacción, escapa el HTML del email y usa una clave de idempotencia para evitar duplicados. La API se ejecuta en Node.js para poder usar Resend.
 
+## Asistente de IA
+
+Un chat que responde sobre los servicios, los proyectos y la forma de trabajar de Luis. Está apagado mientras no exista ANTHROPIC_API_KEY. Para encenderlo:
+
+1. Crea una clave en la consola de Anthropic y pon allí un límite de gasto mensual.
+2. Añádela en Vercel como ANTHROPIC_API_KEY y vuelve a desplegar: las páginas se generan al compilar y es entonces cuando aparece el botón.
+
+- **Lo que sabe.** lib/assistant/instructions.ts monta sus instrucciones con el contenido de data/, así que no hay que mantenerlas aparte. Lo que no esté ahí (precios, plazos, disponibilidad) no lo inventa: propone escribir a Luis.
+- **Límites.** POST /api/assistant solo atiende a la propia web, 12 preguntas cada 10 minutos por persona, 500 caracteres por pregunta y un tope de longitud por respuesta. El límite por persona se guarda en la memoria de cada instancia del servidor: el que protege de verdad la factura es el de la consola.
+- **Privacidad.** La web no guarda las conversaciones: viven en la pestaña hasta que se recarga. Los mensajes se envían a Anthropic para generar la respuesta.
+- **Pruebas.** Usan tests/e2e/fake-anthropic.mjs, que imita la API sin clave ni gasto.
+
 ## Despliegue
 
 El proyecto está preparado para Vercel:
@@ -113,4 +128,4 @@ El proyecto está preparado para Vercel:
 3. Verifica el dominio remitente en Resend antes de usar CONTACT_FROM_EMAIL.
 4. Publica el despliegue.
 
-El build genera de forma estática la portada y las fichas, y deja /api/contact como función dinámica.
+El build genera de forma estática la portada y las fichas, y deja /api/contact y /api/assistant como funciones dinámicas.

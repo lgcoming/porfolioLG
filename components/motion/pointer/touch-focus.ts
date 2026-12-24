@@ -1,7 +1,7 @@
 import { whenCalm } from "@/lib/motion/scroll-stage";
 
 /** Elementos que en escritorio responden al hover. */
-const FOCUSABLE = ".project-link, .service-row, .case-next-link";
+const FOCUSABLE = ".project-link, .service-row, .process-step, .case-next-link";
 
 /**
  * En pantallas táctiles no hay hover: el elemento que cruza la línea central del viewport
