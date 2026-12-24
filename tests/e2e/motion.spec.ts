@@ -53,35 +53,35 @@ test("cada filtro muestra los proyectos que anuncia y lo deja todo asentado", as
   }
   await settled();
 
-  await filters.getByRole("button", { name: "WooCommerce" }).click();
+  // El último de la fila, WordPress, se ha quedado elegido.
   await expect(shownProjects(page).getByRole("heading")).toHaveText([
-    "Pijamas Mujer", "Colchonfy", "VonLippe Design", "Camisetas Mundial",
+    "Pijamas Mujer", "Colchonfy", "Daycar Homes", "VonLippe Design", "Metabyts S.L.", "Camisetas Mundial", "Calmell Group",
   ]);
-  await expect(page.locator("#projects [aria-live]")).toHaveText("Proyectos visibles: 4");
+  await expect(page.locator("#projects [aria-live]")).toHaveText("Proyectos visibles: 7");
 
   // Ida y vuelta antes de que terminen de apagarse las que iban a salir.
   await filters.evaluate(async (group) => {
     const press = (name: string) => Array.from(group.querySelectorAll("button"))
       .find((button) => button.textContent?.startsWith(name))?.click();
-    press("Tailwind CSS");
+    press("React + Next.js");
     await new Promise(requestAnimationFrame);
-    press("WooCommerce");
+    press("WordPress");
   });
-  await expect(shownProjects(page)).toHaveCount(4);
+  await expect(shownProjects(page)).toHaveCount(7);
   await settled();
 });
 
 test("el filtro elegido se conserva al cambiar de idioma y se quita al volver a pulsarlo", async ({ page }) => {
   await open(page);
-  const chip = page.locator(".filter-chip", { hasText: "WooCommerce" });
+  const chip = page.locator(".filter-chip", { hasText: "WordPress" });
   await chip.click();
-  await expect(shownProjects(page)).toHaveCount(4);
+  await expect(shownProjects(page)).toHaveCount(7);
 
   await page.locator(".lang-switch a[hreflang='en']").click();
   await expect(page).toHaveURL(/\/en$/);
   await expect(page.getByRole("group", { name: "Filter projects by technology" })).toBeVisible();
   await expect(chip).toHaveAttribute("aria-pressed", "true");
-  await expect(shownProjects(page)).toHaveCount(4);
+  await expect(shownProjects(page)).toHaveCount(7);
 
   await chip.press("Enter");
   await expect(page.getByRole("button", { name: "All", exact: true })).toHaveAttribute("aria-pressed", "true");
@@ -212,11 +212,11 @@ test("con movimiento reducido todo el contenido está en su sitio desde el princ
   await expect(page.locator(".reticle")).toBeHidden();
   expect(await dimmed(page.locator("main :is(h2, h3, p, li, img, form, .service-row, .project-link)"))).toEqual([]);
 
-  await page.locator(".filter-chip", { hasText: "WooCommerce" }).click();
+  await page.locator(".filter-chip", { hasText: "WordPress" }).click();
   expect(await page.locator(".project-case").evaluateAll(
     (cards) => cards.flatMap((card) => card.getAnimations({ subtree: true })).length,
   )).toBe(0);
-  await expect(shownProjects(page)).toHaveCount(4);
+  await expect(shownProjects(page)).toHaveCount(7);
 });
 
 test.describe("sin JavaScript", () => {

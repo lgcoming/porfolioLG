@@ -181,16 +181,16 @@ test("las secciones de la portada se alcanzan desde la ficha", async ({ page }, 
 
 test("el filtro sobrevive a la visita y se suelta si esconde el proyecto que se veía", async ({ page }) => {
   await open(page);
-  await page.locator(".filter-chip", { hasText: "WooCommerce" }).click();
-  await expect(shownProjects(page)).toHaveCount(4);
+  await page.locator(".filter-chip", { hasText: "WordPress" }).click();
+  await expect(shownProjects(page)).toHaveCount(7);
   await placeAt(card(page, "vonlippe-design"), 0.2);
   await card(page, "vonlippe-design").click();
   await expect(heading(page)).toHaveAccessibleName("VonLippe Design", { timeout: 15_000 });
   await page.locator(".case-back").click();
-  await expect(shownProjects(page)).toHaveCount(4, { timeout: 15_000 });
+  await expect(shownProjects(page)).toHaveCount(7, { timeout: 15_000 });
   await expect(card(page, "vonlippe-design")).toBeInViewport();
 
-  // El siguiente, Clínica Dental Castillo, no usa WooCommerce.
+  // El siguiente, Clínica Dental Castillo, no usa WordPress.
   await card(page, "vonlippe-design").click();
   await expect(heading(page)).toHaveAccessibleName("VonLippe Design", { timeout: 15_000 });
   const next = page.locator(".case-next-link");

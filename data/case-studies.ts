@@ -609,7 +609,7 @@ export const caseStudies: Record<ProjectSlug, Localized<CaseStudy>> = {
       solution: [
         { title: "Tienda completa", text: "Catálogo y compra con WooCommerce sobre WordPress." },
         { title: "Diseño con Elementor", text: "Páginas visuales, adaptadas a cada tamaño de pantalla." },
-        { title: "Carga optimizada", text: "LiteSpeed Cache para servir las páginas con rapidez." },
+        { title: "Carga optimizada", text: "Páginas guardadas en caché para servirlas con rapidez." },
       ],
     },
     en: {
@@ -618,7 +618,7 @@ export const caseStudies: Record<ProjectSlug, Localized<CaseStudy>> = {
       solution: [
         { title: "A complete store", text: "Catalogue and checkout with WooCommerce on WordPress." },
         { title: "Designed with Elementor", text: "Visual pages, adapted to every screen size." },
-        { title: "Optimised loading", text: "LiteSpeed Cache to serve pages quickly." },
+        { title: "Optimised loading", text: "Cached pages, served quickly." },
       ],
     },
   },

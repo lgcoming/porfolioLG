@@ -5,7 +5,6 @@ const catalog = [
   {
     slug: "lguia",
     title: "Lguia",
-    own: true,
     captured: true,
     description: {
       es: "Agencia de diseño web, automatización e IA para pymes: webs a medida, chatbots y procesos con IA, con presupuesto cerrado.",
@@ -14,7 +13,7 @@ const catalog = [
     href: "https://lguia.com/",
     image: "/projects/lguia-brand-logo.webp",
     imageAlt: { es: "Logotipo de Lguia", en: "Lguia logo" },
-    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Motion", "Cloudflare"],
+    stack: ["Next.js", "React", "TypeScript", "Motion", "Cloudflare"],
   },
   {
     slug: "pijamas-mujer",
@@ -27,7 +26,7 @@ const catalog = [
     href: "https://pijamasmujer.com/",
     image: "/projects/pijamasmujer-logo.webp",
     imageAlt: { es: "Logotipo de Pijamas Mujer", en: "Pijamas Mujer logo" },
-    stack: ["WordPress", "WooCommerce", "PHP", "Stripe", "LiteSpeed Cache", "Cloudflare"],
+    stack: ["WordPress", "WooCommerce", "PHP", "Stripe", "Cloudflare"],
   },
   {
     slug: "precios-aerotermia",
@@ -41,7 +40,7 @@ const catalog = [
     href: "https://preciosaerotermia.es/",
     image: "/projects/preciosaerotermia-cover.webp",
     imageAlt: { es: "Logotipo de Precios Aerotermia", en: "Precios Aerotermia logo" },
-    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "MDX", "Cloudflare"],
+    stack: ["Next.js", "React", "TypeScript", "MDX", "Cloudflare"],
   },
   {
     slug: "precios-luz",
@@ -55,7 +54,7 @@ const catalog = [
     href: "https://preciosluz.es/",
     image: "/projects/preciosluz-brand-logo.webp",
     imageAlt: { es: "Logotipo de Precios Luz", en: "Precios Luz logo" },
-    stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "API ESIOS", "Cloudflare"],
+    stack: ["Next.js", "React", "TypeScript", "API ESIOS", "Cloudflare"],
   },
   {
     slug: "colchonfy",
@@ -66,7 +65,7 @@ const catalog = [
     },
     image: "/projects/colchonfy-cover.webp",
     imageAlt: { es: "Logotipo de Colchonfy", en: "Colchonfy logo" },
-    stack: ["WordPress", "WooCommerce", "Elementor", "PHP", "Yoast SEO", "CSS3"],
+    stack: ["WordPress", "WooCommerce", "Elementor", "PHP"],
   },
   {
     slug: "daycar-homes",
@@ -79,7 +78,7 @@ const catalog = [
     href: "https://daycarhomes.com/",
     image: "/projects/daycar-cover.webp",
     imageAlt: { es: "Logotipo de Daycar Homes", en: "Daycar Homes logo" },
-    stack: ["WordPress", "Elementor", "PHP", "Yoast SEO", "HTML5", "CSS3"],
+    stack: ["WordPress", "Elementor", "PHP"],
   },
   {
     slug: "vonlippe-design",
@@ -92,7 +91,7 @@ const catalog = [
     href: "https://www.vonlippe.com/",
     image: "/projects/vonlippe-cover.webp",
     imageAlt: { es: "Logotipo de VonLippe Design", en: "VonLippe Design logo" },
-    stack: ["WordPress", "WooCommerce", "PHP", "Yoast SEO", "HTML5", "CSS3"],
+    stack: ["WordPress", "WooCommerce", "PHP"],
   },
   {
     slug: "clinica-dental-castillo",
@@ -105,19 +104,20 @@ const catalog = [
     href: "https://clinica-dental-castillo.vercel.app/",
     image: "/projects/clinica-dental-castillo-cover.webp",
     imageAlt: { es: "Logotipo de Clínica Dental Castillo", en: "Clínica Dental Castillo logo" },
-    stack: ["Next.js", "React", "TypeScript", "Framer Motion", "Vercel", "CSS3"],
+    stack: ["Next.js", "React", "TypeScript", "Framer Motion", "Vercel"],
   },
   {
     slug: "wikipeia",
     title: "WikipeIA",
+    own: true,
     captured: true,
     description: {
-      es: "Directorio de las herramientas IA más usadas ordenadas por categorías y filtros, construido con Next.js, Tailwind CSS y animaciones avanzadas.",
-      en: "Directory of the most used AI tools, sorted by categories and filters, built with Next.js, Tailwind CSS and advanced animations.",
+      es: "Directorio de las herramientas IA más usadas ordenadas por categorías y filtros, construido con Next.js y animaciones avanzadas.",
+      en: "Directory of the most used AI tools, sorted by categories and filters, built with Next.js and advanced animations.",
     },
     href: "https://wikipeia.es",
     image: "/projects/wikipeia-cover.webp",
-    stack: ["Next.js", "React", "Tailwind CSS", "TS", "Framer Motion", "Vercel"],
+    stack: ["Next.js", "React", "TypeScript", "Framer Motion", "Vercel"],
   },
   {
     slug: "metabyts",
@@ -129,7 +129,7 @@ const catalog = [
     },
     href: "https://metabyts.com",
     image: "/projects/metabyts-cover.webp",
-    stack: ["WordPress", "Elementor", "Yoast SEO", "LiteSpeed Cache", "HTML5", "CSS3", "JS"],
+    stack: ["WordPress", "Elementor"],
   },
   {
     slug: "camisetas-mundial",
@@ -140,7 +140,7 @@ const catalog = [
     },
     href: "https://camisetasmundial.com",
     image: "/projects/camisetas-mundial-cover.webp",
-    stack: ["WordPress", "WooCommerce", "Elementor", "LiteSpeed Cache", "HTML5", "CSS3", "JS"],
+    stack: ["WordPress", "WooCommerce", "Elementor"],
   },
   {
     slug: "calmell-group",
@@ -152,7 +152,7 @@ const catalog = [
     },
     href: "https://calmell.com",
     image: "/projects/calmell-group-cover.webp",
-    stack: ["WordPress", "Elementor", "PHP", "Yoast SEO", "HTML5", "CSS3", "JS"],
+    stack: ["WordPress", "Elementor", "PHP"],
   },
 ] as const satisfies readonly LocalizedProject[];
 
@@ -169,15 +169,12 @@ export const localizeProject = (project: LocalizedProject, locale: Locale): Proj
 });
 
 /**
- * Filtros de la sección, cada uno con las tecnologías que agrupa. Se han elegido para que
- * cada ficha muestre una selección distinta: React y Next.js coinciden en los mismos proyectos.
+ * Filtros de la sección, cada uno con las tecnologías que agrupa. Entre los dos reparten todos
+ * los proyectos: a medida, con React y Next.js, o sobre WordPress.
  */
 export const projectFilters = [
   { label: "React + Next.js", technologies: ["React", "Next.js"] },
-  { label: "Tailwind CSS", technologies: ["Tailwind CSS"] },
   { label: "WordPress", technologies: ["WordPress"] },
-  { label: "WooCommerce", technologies: ["WooCommerce"] },
-  { label: "Elementor", technologies: ["Elementor"] },
 ] as const satisfies readonly { label: string; technologies: readonly Technology[] }[];
 
 /** Filtros en los que aparece un proyecto. */
