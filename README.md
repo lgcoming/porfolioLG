@@ -1,6 +1,6 @@
 # Portfolio LGCOMIN
 
-Portfolio personal de Luis Gómez. Es una aplicación de una sola página construida con Next.js, centrada en desarrollo web, inteligencia artificial y automatización. Mantiene la identidad visual de LGCOMIN: negro AMOLED, tipografía técnica y acentos verde neón/cian.
+Portfolio personal de Luis Gómez. Está construido con Next.js y se centra en desarrollo web, inteligencia artificial y automatización: una portada y una ficha por proyecto, en español y en inglés. Mantiene la identidad visual de LGCOMIN: negro AMOLED, tipografía técnica y acentos verde neón/cian.
 
 ## Tecnologías
 
@@ -59,17 +59,34 @@ pnpm build
 ~~~text
 app/              Rutas, metadatos, estilos globales y API de contacto
 components/
-  sections/       Secciones de contenido de la página
+  sections/       Secciones de la portada
+  case/           Bloques de la ficha de un proyecto
   motion/         Escenas de scroll, typing, cintas, red de partículas (field/) y puntero (pointer/)
   ui/             Formulario, acciones y navegación auxiliar
-data/             Fuente única de proyectos, servicios, tecnologías y contacto
+data/             Fuente única de proyectos, fichas, servicios, tecnologías y contacto
 lib/              Idiomas, validación, cliente de Resend y motor de movimiento (motion/)
-public/projects/  Imágenes reales de cada proyecto
-tests/e2e/        Cobertura de navegación, motion, formulario y responsive
+public/projects/  Logotipo y capturas reales de cada proyecto
+tests/e2e/        Cobertura de navegación, fichas, motion, formulario y responsive
 docs/             Investigación y dirección visual del portfolio
 ~~~
 
 El contenido editable vive en data/. Añade proyectos, servicios o enlaces allí; las secciones los renderizan automáticamente.
+
+## Fichas de proyecto
+
+Cada proyecto tiene su página, con el reto, la solución, el resultado y su web en escritorio y en móvil: `/proyectos/<slug>` en español y `/en/projects/<slug>` en inglés. proxy.ts lleva la dirección en español a la ruta interna que comparten los dos idiomas, y el sitemap las incluye todas.
+
+Para añadir un proyecto:
+
+1. Dalo de alta en data/projects.ts. Su `slug` identifica la tarjeta, la ficha y las capturas.
+2. Escribe su ficha en data/case-studies.ts, en los dos idiomas; sin ella no compila. Solo entran hechos y cifras que se puedan comprobar: si no los hay, la ficha va sin `outcome`. Al revisar las cifras, actualiza la fecha de `figuresNote` (data/dictionaries.ts).
+3. Guarda en public/projects/ las capturas de su web y márcalo con `captured`. Sin ellas, la ficha abre con la imagen de la tarjeta.
+
+| Captura | Tamaño |
+| --- | --- |
+| `<slug>-desktop.webp` | 2160 × 3600 px, la web a 1440 px de ancho |
+| `<slug>-mobile.webp` | 780 × 5200 px, la web a 390 px de ancho |
+| `<slug>-og.jpg` | 1200 × 630 px, para cuando se comparte el enlace |
 
 ## Animaciones
 
@@ -77,10 +94,11 @@ Las animaciones se ejecutan desde la primera carga en escritorio y móvil, sin b
 
 - **Entrada.** Se ve una vez por visita (lib/motion/intro.ts): no se repite al cambiar de idioma ni al recargar a mitad de página.
 - **Scroll.** Un único bucle (lib/motion/scroll-stage.ts) suaviza el scroll y publica el progreso de cada escena en una variable CSS. Para animar una pieza, envuélvela en `<ScrollScene>` y escribe su transformación en app/motion.css a partir de `--p` (0 oculta, 1 en su sitio), siempre bajo `[data-scene]`: esa marca desaparece al terminar, así que una pieza asentada no tiene coste y sin JavaScript el contenido se ve entero. Con `pieces`, la escena reparte su progreso entre elementos de su interior, a la vez o escalonados. Los detalles que piden fijarse (rótulos que se descifran, tarjeta encendida en táctil) esperan con `whenCalm` a que el scroll baje de velocidad.
-- **Filtro de proyectos.** components/ui/ProjectBrowser.tsx oculta las tarjetas que no tocan y lib/motion/reflow.ts mueve las demás a su nuevo hueco. Las fichas salen de `projectFilters` (data/projects.ts): un proyecto nuevo aparece en las que comparten alguna tecnología de su `stack`.
+- **Filtro de proyectos.** components/ui/ProjectBrowser.tsx oculta las tarjetas que no tocan y lib/motion/reflow.ts mueve las demás a su nuevo hueco. Los filtros salen de `projectFilters` (data/projects.ts): un proyecto nuevo aparece en los que comparten alguna tecnología de su `stack`.
+- **De la tarjeta a la ficha.** La imagen de la tarjeta viaja hasta la ventana de la ficha y vuelve a su sitio (components/motion/SharedMedia.tsx, con `ViewTransition` de React). ProjectLink adelanta la captura cuando el puntero o el foco se detienen encima y, si la ficha tarda en llegar, ProjectScan lo avisa en la propia tarjeta. Al cambiar de idioma no viaja nada: la página se queda donde se estaba leyendo.
 - **Puntero.** components/motion/pointer/ contiene la retícula, la lente y la luz de tarjetas y servicios (solo con ratón) y el foco táctil del móvil.
 
-Con `prefers-reduced-motion` el contenido aparece directamente en su sitio, sin entrada, escenas ni efectos de puntero. Se mantienen a propósito el nombre escrito letra a letra, las cintas movidas por el scroll y la deriva lenta de la red.
+Con `prefers-reduced-motion` el contenido aparece directamente en su sitio, sin entrada, escenas, imágenes que viajan ni efectos de puntero. Se mantienen a propósito el nombre escrito letra a letra, las cintas movidas por el scroll y la deriva lenta de la red.
 
 ## Formulario de contacto
 
@@ -95,4 +113,4 @@ El proyecto está preparado para Vercel:
 3. Verifica el dominio remitente en Resend antes de usar CONTACT_FROM_EMAIL.
 4. Publica el despliegue.
 
-El build genera la página principal de forma estática y deja /api/contact como función dinámica.
+El build genera de forma estática la portada y las fichas, y deja /api/contact como función dinámica.

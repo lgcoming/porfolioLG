@@ -954,6 +954,8 @@ button {
 .project-case {
   position: relative;
   min-width: 0;
+  /* Al volver de su ficha, la tarjeta queda bajo la cabecera con algo de aire. */
+  scroll-margin-top: calc(var(--header-height) + 1.5rem);
 }
 
 .project-link {
@@ -1059,8 +1061,8 @@ button {
   transform-origin: 100% 100%;
 }
 
-.project-link:is(:hover, :focus-visible, [data-focus]) .project-media::before,
-.project-link:is(:hover, :focus-visible, [data-focus]) .project-media::after {
+a:is(:hover, :focus-visible, [data-focus]) .project-media::before,
+a:is(:hover, :focus-visible, [data-focus]) .project-media::after {
   transform: scale(2.1);
 }
 
@@ -1096,7 +1098,7 @@ button {
   transition: opacity 400ms ease;
 }
 
-.project-link:is(:hover, :focus-visible, [data-focus]) .project-shade {
+a:is(:hover, :focus-visible, [data-focus]) .project-shade {
   opacity: 0.12;
 }
 
@@ -1127,17 +1129,17 @@ button {
   transform: translate3d(-140%, 0, 0) skewX(-14deg);
 }
 
-.project-link:is(:hover, :focus-visible, [data-focus]) .project-scan {
+a:is(:hover, :focus-visible, [data-focus]) .project-scan {
   transform: translate3d(480%, 0, 0) skewX(-14deg);
   transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.project-link:is(:hover, :focus-visible, [data-focus]) .project-image {
+a:is(:hover, :focus-visible, [data-focus]) .project-image {
   filter: saturate(1) contrast(1.04);
   transform: scale(1.025);
 }
 
-.project-link:is(:hover, :focus-visible, [data-focus]) .project-image[data-padding="compact"] {
+a:is(:hover, :focus-visible, [data-focus]) .project-image[data-padding="compact"] {
   transform: scale(1.34);
 }
 
@@ -2391,7 +2393,7 @@ button {
     transform: scale(1.04);
   }
 
-  .project-link:is(:hover, :focus-visible, [data-focus]) .project-image[data-padding="compact"] {
+  a:is(:hover, :focus-visible, [data-focus]) .project-image[data-padding="compact"] {
     transform: scale(1.08);
   }
 

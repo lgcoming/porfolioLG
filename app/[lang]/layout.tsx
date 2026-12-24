@@ -5,6 +5,7 @@ import { getDictionary } from "@/data/dictionaries";
 import { hasLocale, localePath, locales } from "@/lib/i18n";
 import "../globals.css";
 import "../motion.css";
+import "../case.css";
 
 const mono = JetBrains_Mono({
   subsets: ["latin"],
@@ -95,7 +96,8 @@ export default async function RootLayout({ children, params }: Readonly<LayoutPr
   if (!hasLocale(lang)) notFound();
 
   return (
-    <html lang={lang} className={`${mono.variable} ${display.variable}`}>
+    // El atributo le pide a Next.js que coloque el scroll de golpe, y no con suavidad, al cambiar de página.
+    <html lang={lang} className={`${mono.variable} ${display.variable}`} data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );

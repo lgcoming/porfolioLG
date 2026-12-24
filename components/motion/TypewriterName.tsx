@@ -102,9 +102,12 @@ export function TypewriterName({ name }: { name: string }) {
   const liveRef = useRef<HTMLSpanElement>(null);
   const [run, setRun] = useState(0);
 
-  // Antes de pintar: ya vista en esta visita, o la página se abre a media lectura.
+  // Antes de pintar: ya vista en esta visita, o la página se abre a media lectura. Al llegar
+  // desde una ficha el scroll aún no está colocado, y lo que cuenta es la sección pedida.
   useLayoutEffect(() => {
-    if (isIntroSeen() || window.scrollY > window.innerHeight / 2) {
+    const { hash } = window.location;
+    const startsBelow = (hash && hash !== "#hero") || window.scrollY > window.innerHeight / 2;
+    if (isIntroSeen() || startsBelow) {
       markIntroSeen();
       return;
     }

@@ -1,16 +1,29 @@
 import type { MetadataRoute } from "next";
+import { projects } from "@/data/projects";
+import { casePath, inEveryLocale, localePath, locales, type Locale } from "@/lib/i18n";
 
-const languages = {
-  es: "https://lgcomin.com/",
-  en: "https://lgcomin.com/en",
-};
+const siteUrl = "https://lgcomin.com";
+
+/** Una página en todos sus idiomas, cada uno enlazado con los demás. */
+function inAllLanguages(
+  toPath: (locale: Locale) => string,
+  entry: Pick<MetadataRoute.Sitemap[number], "lastModified" | "priority">,
+): MetadataRoute.Sitemap {
+  const languages = inEveryLocale((locale) => `${siteUrl}${toPath(locale)}`);
+  return locales.map((locale) => ({
+    url: languages[locale],
+    changeFrequency: "monthly",
+    alternates: { languages },
+    ...entry,
+  }));
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return Object.values(languages).map((url) => ({
-    url,
-    lastModified: new Date("2026-10-26"),
-    changeFrequency: "monthly",
-    priority: url === languages.es ? 1 : 0.9,
-    alternates: { languages },
-  }));
+  const lastModified = new Date("2026-12-24");
+  return [
+    ...inAllLanguages(localePath, { lastModified, priority: 1 }),
+    ...projects.flatMap(({ slug }) => (
+      inAllLanguages((locale) => casePath(locale, slug), { lastModified, priority: 0.7 })
+    )),
+  ];
 }

@@ -3,8 +3,15 @@ import type { Locale } from "@/lib/i18n";
 export type Localized<T = string> = Record<Locale, T>;
 
 type ProjectBase = {
+  /** Identifica su tarjeta, su ficha y sus capturas. */
+  slug: string;
   title: string;
-  href: string;
+  /** Sin enlace si la web ya no está publicada. */
+  href?: string;
+  /** Producto propio, no un encargo. */
+  own?: boolean;
+  /** Hay capturas de su web en `public/projects/`: `<slug>-desktop.webp`, `-mobile.webp` y `-og.jpg`. */
+  captured?: boolean;
   image: string;
   imageFit?: "cover" | "contain";
   imageSurface?: "dark" | "light" | "warm";
@@ -18,10 +25,23 @@ export type LocalizedProject = ProjectBase & {
   imageAlt?: Localized;
 };
 
-/** Proyecto ya resuelto para un idioma, listo para la tarjeta. */
+/** Proyecto ya resuelto para un idioma, listo para la tarjeta y la ficha. */
 export type Project = ProjectBase & {
   description: string;
-  imageAlt?: string;
+  imageAlt: string;
+};
+
+/** Ficha de un proyecto en un idioma. */
+export type CaseStudy = {
+  /** Qué es, en dos o tres palabras. */
+  kind: string;
+  challenge: string;
+  solution: readonly { title: string; text: string }[];
+  /** Lo que hay publicado hoy. Si no se puede comprobar, la ficha no lleva resultado. */
+  outcome?: {
+    text: string;
+    figures: readonly { value: string; label: string }[];
+  };
 };
 
 export type Service = {

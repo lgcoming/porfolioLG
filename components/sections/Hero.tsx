@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import type { CSSProperties } from "react";
 import { DecodeText } from "@/components/motion/DecodeText";
 import { HeroCoordinates } from "@/components/motion/HeroCoordinates";
@@ -6,6 +6,7 @@ import { HeroField } from "@/components/motion/HeroField";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { ScrollScene } from "@/components/motion/ScrollScene";
 import { TypewriterName } from "@/components/motion/TypewriterName";
+import { CtaContent } from "@/components/ui/CtaContent";
 import { RichText } from "@/components/ui/RichText";
 import type { Dictionary } from "@/data/dictionaries";
 
@@ -51,11 +52,7 @@ export function Hero({ copy }: { copy: Dictionary["hero"] }) {
           <div data-enter style={enterAt(1620)}>
             <Magnetic>
               <a className="primary-cta" href="#projects">
-                <span className="beam" aria-hidden="true" />
-                <span>{copy.primaryCta}</span>
-                <span className="primary-cta-icon" aria-hidden="true">
-                  <ArrowUpRight size={18} strokeWidth={1.6} />
-                </span>
+                <CtaContent>{copy.primaryCta}</CtaContent>
               </a>
             </Magnetic>
           </div>

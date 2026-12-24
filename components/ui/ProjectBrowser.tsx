@@ -6,15 +6,14 @@ import { flushSync } from "react-dom";
 import { ScrollScene } from "@/components/motion/ScrollScene";
 import type { Dictionary } from "@/data/dictionaries";
 import { dismissPieces, holdPieces } from "@/lib/motion/reflow";
+import { rememberedFilter, rememberFilter } from "@/lib/project-filter";
 
 const CHIPS = [{ select: ".filter-chip", spread: 0.5 }];
 const MARKER_SPRING = { type: "spring", stiffness: 420, damping: 36 } as const;
 
-/** Filtro elegido. Vive fuera del componente porque al cambiar de idioma la página se vuelve a montar. */
-let remembered: string | null = null;
-
 type BrowsableCard = {
-  title: string;
+  /** Ancla de la tarjeta: a ella se vuelve desde la ficha. */
+  slug: string;
   /** Filtros en los que aparece. */
   filters: string[];
   content: ReactNode;
@@ -35,16 +34,14 @@ const belongs = (card: BrowsableCard, filter: string | null) => !filter || card.
 export function ProjectBrowser({ cards, filters, copy }: ProjectBrowserProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const turnRef = useRef(0);
-  // La ficha responde al instante; la rejilla cambia cuando se han apagado las que salen.
-  const [selected, setSelected] = useState(remembered);
-  const [applied, setApplied] = useState(remembered);
+  // El botón responde al instante; la rejilla cambia cuando se han apagado las que salen.
+  const [selected, setSelected] = useState(rememberedFilter);
+  const [applied, setApplied] = useState(rememberedFilter);
 
-  useEffect(() => {
-    remembered = selected;
-  }, [selected]);
+  useEffect(() => rememberFilter(selected), [selected]);
 
   const choose = async (filter: string | null) => {
-    // Pulsar la ficha activa vuelve a mostrarlos todos.
+    // Pulsar el filtro activo vuelve a mostrarlos todos.
     const next = filter === selected ? null : filter;
     if (next === selected || !listRef.current) return;
     setSelected(next);
@@ -87,7 +84,7 @@ export function ProjectBrowser({ cards, filters, copy }: ProjectBrowserProps) {
 
       <div className="projects-list" ref={listRef}>
         {cards.map((card) => (
-          <article className="project-case" key={card.title} hidden={!belongs(card, applied)}>
+          <article className="project-case" id={card.slug} key={card.slug} hidden={!belongs(card, applied)}>
             {card.content}
           </article>
         ))}

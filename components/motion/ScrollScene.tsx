@@ -8,7 +8,7 @@ import { clamp, registerScene, type SceneRange } from "@/lib/motion/scroll-stage
 export type SceneProperty =
   /** Entrada: 0 oculto, 1 en su sitio. */
   | "--p"
-  /** Salida del hero: 0 en su sitio, 1 fuera. */
+  /** Salida: 0 en su sitio, 1 fuera. La usan el hero y las capturas que avanzan por dentro. */
   | "--exit"
   /** Recorrido por el viewport: 0 abajo, 0.5 centrado, 1 arriba. */
   | "--travel";
@@ -67,7 +67,7 @@ function createWriter(element: HTMLElement, property: SceneProperty) {
  */
 export function useScrollScene(
   ref: RefObject<HTMLElement | null>,
-  { from, to, endEdge }: SceneRange,
+  { from, to, endEdge, fromZero }: SceneRange,
   { property = "--p", frame, pieces }: SceneOptions = {},
 ) {
   useLayoutEffect(() => {
@@ -85,7 +85,7 @@ export function useScrollScene(
       }));
     });
 
-    const unregister = registerScene(measured, { from, to, endEdge }, (value) => {
+    const unregister = registerScene(measured, { from, to, endEdge, fromZero }, (value) => {
       scene.write(value);
       moving.forEach(({ write, start, length }) => write(clamp((value - start) / length)));
     });
@@ -94,11 +94,11 @@ export function useScrollScene(
       scene.settle();
       moving.forEach(({ settle }) => settle());
     };
-  }, [ref, from, to, endEdge, property, frame, pieces]);
+  }, [ref, from, to, endEdge, fromZero, property, frame, pieces]);
 }
 
 type ScrollSceneProps = HTMLAttributes<HTMLElement> & Partial<SceneRange> & SceneOptions & {
-  as?: "div" | "header" | "p" | "section";
+  as?: "div" | "dl" | "h2" | "header" | "p" | "section";
 };
 
 /** Contenedor que publica su progreso de scroll en una variable CSS. */
@@ -107,13 +107,14 @@ export function ScrollScene({
   from = 0.96,
   to = 0.64,
   endEdge,
+  fromZero,
   property,
   frame,
   pieces,
   ...props
 }: ScrollSceneProps) {
   const ref = useRef<HTMLElement>(null);
-  useScrollScene(ref, { from, to, endEdge }, { property, frame, pieces });
+  useScrollScene(ref, { from, to, endEdge, fromZero }, { property, frame, pieces });
   // Todas las etiquetas admitidas comparten la interfaz HTMLElement que necesita la escena.
   return <Tag ref={ref as RefObject<never>} {...props} />;
 }

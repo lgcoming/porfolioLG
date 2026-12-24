@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }, testInfo) => {
   });
 });
 
-test("renders the complete portfolio and real project links", async ({ page }) => {
+test("renders the complete portfolio and a page for every project", async ({ page }) => {
   await page.goto("/");
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("Luis Gómez");
@@ -32,27 +32,15 @@ test("renders the complete portfolio and real project links", async ({ page }) =
 
   await expect(page.getByRole("link", { name: "Ver proyecto Calmell Group" })).toHaveAttribute(
     "href",
-    "https://calmell.com",
-  );
-  await expect(page.getByRole("link", { name: "Ver proyecto WikipeIA" })).toHaveAttribute(
-    "href",
-    "https://wikipeia.es",
+    "/proyectos/calmell-group",
   );
   await expect(page.getByRole("link", { name: "Ver proyecto Clínica Dental Castillo" })).toHaveAttribute(
     "href",
-    "https://clinica-dental-castillo.vercel.app/",
+    "/proyectos/clinica-dental-castillo",
   );
   await expect(page.getByRole("link", { name: "Ver proyecto VonLippe Design" })).toHaveAttribute(
     "href",
-    "https://www.vonlippe.com/",
-  );
-  await expect(page.getByRole("link", { name: "Ver proyecto Daycar Homes" })).toHaveAttribute(
-    "href",
-    "https://daycarhomes.com/",
-  );
-  await expect(page.getByRole("link", { name: "Ver proyecto Colchonfy" })).toHaveAttribute(
-    "href",
-    "https://colchon-fy.com/",
+    "/proyectos/vonlippe-design",
   );
   await expect(page.locator(".project-link")).toHaveCount(12);
 
@@ -67,12 +55,14 @@ test("typing, sizing, technology tape and project cards follow the visual brief"
     if (message.type() === "error") consoleErrors.push(message.text());
   });
 
-  await page.goto("/");
-  await page.waitForTimeout(760);
-  const partialName = await page.locator(".typing-live").innerText();
-  expect(partialName.length).toBeGreaterThan(0);
-  expect(partialName).not.toBe("Luis Gómez");
-  await expect(page.locator(".typing-live")).toHaveText("Luis Gómez", { timeout: 2_200 });
+  await page.goto("/", { waitUntil: "commit" });
+  // Se escribe letra a letra: hay un momento en que el nombre está a medias.
+  await page.waitForFunction(() => {
+    const typed = document.querySelector<HTMLElement>(".typing-live")?.innerText ?? "";
+    return typed.length > 0 && typed !== "Luis Gómez";
+  });
+  await expect(page.locator(".typing-live")).toHaveText("Luis Gómez", { useInnerText: true });
+  await page.waitForLoadState();
 
   const heroField = page.locator(".hero-field-layer");
   const heroFieldAtTop = await heroField.evaluate((element) => getComputedStyle(element).transform);
@@ -513,7 +503,7 @@ test("english version is served at /en with translated content", async ({ page }
   await expect(page.locator(".about-statement .statement-ai")).toHaveText("artificial intelligence");
   await expect(page.getByRole("link", { name: "View project Calmell Group" })).toHaveAttribute(
     "href",
-    "https://calmell.com",
+    "/en/projects/calmell-group",
   );
   await expect(page.locator(".project-link")).toHaveCount(12);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en$/);
@@ -551,10 +541,20 @@ test("language switch keeps the reading position", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
 });
 
-test("unknown locales return 404 and /es redirects to the root", async ({ request }, testInfo) => {
+test("every address has a single form and unknown ones return 404", async ({ request }, testInfo) => {
   test.skip(!testInfo.project.name.startsWith("desktop"), "Una comprobación de rutas es suficiente");
-  expect((await request.get("/fr")).status()).toBe(404);
-  const redirect = await request.get("/es", { maxRedirects: 0 });
-  expect(redirect.status()).toBe(308);
-  expect(redirect.headers().location).toBe("/");
+  for (const path of ["/fr", "/proyectos/no-existe", "/en/projects/no-existe", "/en/proyectos/lguia", "/projects/lguia"]) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+  for (const [path, target] of [
+    ["/es", "/"],
+    ["/es/projects/lguia", "/proyectos/lguia"],
+    ["/proyectos", "/#projects"],
+    ["/es/projects", "/#projects"],
+    ["/en/projects", "/en#projects"],
+  ]) {
+    const redirect = await request.get(path, { maxRedirects: 0 });
+    expect(redirect.status(), path).toBe(308);
+    expect(redirect.headers().location, path).toBe(target);
+  }
 });

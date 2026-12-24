@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { ScrollScene } from "@/components/motion/ScrollScene";
 import { SplitText } from "@/components/motion/SplitText";
+import { SectionLink } from "@/components/ui/SectionLink";
 import { contactDetails } from "@/data/contact";
 import type { Dictionary } from "@/data/dictionaries";
 
@@ -14,7 +15,13 @@ const links = [
 
 const LETTERS = [{ select: ".split-unit", spread: 0.6 }];
 
-export function Footer({ copy }: { copy: Dictionary["footer"] }) {
+type FooterProps = {
+  copy: Dictionary["footer"];
+  /** Dirección de la portada cuando se está en otra página; vacía dentro de ella. */
+  base: string;
+};
+
+export function Footer({ copy, base }: FooterProps) {
   const year = new Date().getFullYear();
 
   return (
@@ -24,9 +31,9 @@ export function Footer({ copy }: { copy: Dictionary["footer"] }) {
       </ScrollScene>
 
       <div className="footer-bar">
-        <a className="footer-brand" href="#hero" aria-label={copy.home}>
+        <SectionLink className="footer-brand" hash="#hero" base={base} aria-label={copy.home}>
           <Image src="/logo-lg-blanco.png" alt="LG" width={32} height={32} />
-        </a>
+        </SectionLink>
 
         <p className="footer-copy">© {year} LGCOMIN / {copy.rights}</p>
 

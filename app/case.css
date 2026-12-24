@@ -1,0 +1,723 @@
+/*
+ * Ficha de proyecto. Aquí están su composición y las animaciones que solo usa ella; las
+ * reglas del movimiento (`data-scene`, `--p`, `--exit`…) se explican en motion.css.
+ */
+
+/* ---------- Presentación ---------- */
+
+.case-hero {
+  position: relative;
+  isolation: isolate;
+  padding-block: calc(var(--header-height) + clamp(1rem, 1.8vw, 1.6rem)) clamp(2rem, 4vw, 3.5rem);
+}
+
+.case-constellation {
+  bottom: auto;
+  z-index: -1;
+  height: 100svh;
+}
+
+/* Por encima del nombre: la caja de su letra es más alta que el trazo y taparía el enlace. */
+.case-topline {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--foreground-muted);
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.case-topline b,
+.case-next-label b {
+  color: var(--accent);
+  font-weight: 400;
+}
+
+.case-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  transition: color 180ms ease;
+}
+
+.case-back > span {
+  color: var(--accent-secondary);
+  transition: transform 260ms var(--ease-swift);
+}
+
+.case-back:hover {
+  color: var(--foreground);
+}
+
+.case-back:hover > span {
+  transform: translate3d(-5px, 0, 0);
+}
+
+/* Una línea a todo el ancho: el tamaño se reparte entre las letras que tienen que caber en ella. */
+.case-title {
+  --letters: var(--letters-wide);
+  --line: calc(min(100vw, var(--max-width)) - 2 * var(--page-x));
+  /* Compensa el aire que la letra lleva a su izquierda. */
+  margin: clamp(0.25rem, 0.6vw, 0.5rem) 0 0 -0.065em;
+  font-family: var(--font-display), sans-serif;
+  /* 1,93 = lo que cabe con la letra más ancha: cada una ocupa 0,51 em como mucho. */
+  --fit: calc(var(--line) / var(--letters) * 1.93);
+  font-size: clamp(3rem, var(--fit), 8.75rem);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.case-title .split-word {
+  clip-path: inset(-0.16em -0.12em -0.2em);
+}
+
+.case-title .split-unit {
+  display: inline-block;
+  transform-origin: 0 100%;
+  animation: case-letter 780ms var(--ease-swift) backwards;
+  animation-delay: calc(200ms + var(--i) * 24ms);
+}
+
+@keyframes case-letter {
+  from { transform: translate3d(0, 132%, 0) rotate(8deg); }
+}
+
+/* Al traducir la ficha, su presentación ya se ha visto. */
+.case-hero[data-still] :is([data-enter], .split-unit) {
+  animation: none;
+}
+
+.case-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.75rem clamp(2rem, 6vw, 6.5rem);
+  margin-block: clamp(1.4rem, 1.8vw, 1.6rem) clamp(1.75rem, 2.6vw, 2.25rem);
+}
+
+.case-description {
+  max-width: 60ch;
+  margin: 0;
+  color: #b3bcb8;
+  font-size: clamp(0.92rem, 1.2vw, 1.0625rem);
+  line-height: 1.8;
+}
+
+.case-visit {
+  width: fit-content;
+  margin-top: 1.5rem;
+}
+
+.case-facts {
+  margin: 0;
+  border-top: 1px solid var(--border);
+}
+
+.case-facts > div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.case-facts dt {
+  color: var(--foreground-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.case-facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.95rem;
+  margin: 0;
+  color: #dbe2df;
+  font-size: 0.875rem;
+}
+
+.case-facts ul {
+  display: contents;
+  list-style: none;
+}
+
+.case-facts li::before,
+.case-own::before {
+  margin-right: 0.45rem;
+  color: var(--accent-secondary);
+  content: "/";
+}
+
+.case-own {
+  color: var(--accent);
+}
+
+/* ---------- Ventana con la web ---------- */
+
+.case-frame {
+  position: relative;
+  border: 1px solid rgba(230, 255, 241, 0.16);
+  background: #020403;
+}
+
+/* Las mismas escuadras que encuadran la imagen en su tarjeta. */
+:is(.case-frame, .case-phone)::before,
+:is(.case-frame, .case-phone)::after {
+  position: absolute;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  content: "";
+  pointer-events: none;
+}
+
+:is(.case-frame, .case-phone)::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid var(--accent);
+  border-left: 1px solid var(--accent);
+}
+
+:is(.case-frame, .case-phone)::after {
+  right: -1px;
+  bottom: -1px;
+  border-right: 1px solid var(--accent-secondary);
+  border-bottom: 1px solid var(--accent-secondary);
+}
+
+.case-frame-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 2.6rem;
+  padding-inline: 1rem;
+  border-bottom: 1px solid rgba(0, 217, 255, 0.2);
+  color: #c5ceca;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+/* Un dominio largo se recorta antes que partir la barra en dos líneas. */
+.case-frame-bar > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.case-frame-bar > span:last-child {
+  flex-shrink: 0;
+  color: var(--foreground-muted);
+}
+
+.case-frame-bar > span:first-child::before {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.75rem;
+  background: var(--accent);
+  box-shadow: 0 0 9px rgba(0, 255, 102, 0.7);
+  content: "";
+  vertical-align: 0.1em;
+}
+
+.case-view,
+.case-phone-screen {
+  position: relative;
+  /* La captura es más alta que la ventana: sin esto, estiraría la proporción. */
+  min-height: 0;
+  overflow: hidden;
+  overflow: clip;
+}
+
+.case-view {
+  aspect-ratio: 1440 / 900;
+}
+
+/* La capa que suaviza los fondos blancos sobre el negro, más ligera que en las tarjetas. */
+.case-view::after,
+.case-phone-screen::after {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.12);
+  content: "";
+  pointer-events: none;
+}
+
+:is(.case-page, .case-phone-page) img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.case-page[data-scene] {
+  transform: translate3d(0, calc(var(--exit) * -46%), 0);
+  will-change: transform;
+}
+
+/* Sin capturas solo está el logotipo: una franja más baja y con aire, para que no abrume. */
+.case-cover .project-media {
+  aspect-ratio: 3 / 1;
+  border: 1px solid rgba(230, 255, 241, 0.16);
+}
+
+.case-cover .project-image[data-fit="contain"] {
+  padding: clamp(2.5rem, 10vw, 8.75rem);
+}
+
+/* ---------- El reto ---------- */
+
+.case-lead {
+  max-width: 1120px;
+  margin: 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.6rem, 3.1vw, 2.75rem);
+  line-height: 1.24;
+  letter-spacing: -0.03em;
+}
+
+/* ---------- La solución ---------- */
+
+.case-solution[data-device="true"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: clamp(2rem, 6vw, 6rem);
+}
+
+.case-device {
+  position: sticky;
+  top: calc(var(--header-height) + 1.25rem);
+  display: grid;
+  padding: 0 2.5rem 2.5rem 0;
+  place-items: center;
+}
+
+/* El móvil se dibuja como un plano: contorno, escuadras y cotas. */
+.case-phone {
+  position: relative;
+  width: min(290px, calc((100svh - var(--header-height) - 5.5rem) * 390 / 844));
+  padding: 8px;
+  border: 1px solid rgba(230, 255, 241, 0.3);
+  background: #020403;
+}
+
+.case-phone-screen {
+  aspect-ratio: 390 / 844;
+}
+
+/* 1 = el final de la captura (2600 px) llega al borde de la pantalla (844 px). */
+.case-phone-page[data-scene] {
+  transform: translate3d(0, calc(var(--exit) * -67%), 0);
+  will-change: transform;
+}
+
+/* La vertical es la misma cota escrita de arriba abajo; de ahí las medidas lógicas. */
+.case-dimension {
+  --stroke: rgba(0, 217, 255, 0.5);
+  --line: 100% 1px;
+  position: absolute;
+  top: calc(100% + 1rem);
+  left: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.7rem;
+  inline-size: 100%;
+  color: var(--accent-secondary);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  line-height: 1;
+}
+
+.case-dimension[data-axis="y"] {
+  --line: 1px 100%;
+  top: 0;
+  left: calc(100% + 1rem);
+  writing-mode: vertical-rl;
+}
+
+/* Cada tramo acaba en su tope. */
+.case-dimension::before,
+.case-dimension::after {
+  block-size: 9px;
+  border: 0 solid var(--stroke);
+  background: linear-gradient(var(--stroke) 0 0) 50% 50% / var(--line) no-repeat;
+  content: "";
+}
+
+.case-dimension::before { border-inline-start-width: 1px; }
+.case-dimension::after { border-inline-end-width: 1px; }
+
+.case-steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Sin móvil al lado, los pasos se reparten en dos columnas. */
+.case-solution:not([data-device="true"]) .case-steps {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(2rem, 6vw, 6rem);
+}
+
+.case-step {
+  padding-block: 1.6rem clamp(2.5rem, 5vw, 4.25rem);
+}
+
+.case-solution[data-device="true"] .case-step {
+  min-height: clamp(15rem, 36svh, 21rem);
+}
+
+.case-step-rule {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), rgba(0, 217, 255, 0.22) 34%, var(--border) 84%);
+}
+
+.case-step-rule[data-scene] {
+  transform: scaleX(var(--p));
+  transform-origin: 0 50%;
+}
+
+.case-step-index {
+  display: block;
+  color: var(--accent);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+}
+
+.case-step h3 {
+  margin: 1rem 0 0.85rem;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.6rem, 2.7vw, 2.4rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.case-step p {
+  max-width: 56ch;
+  margin: 0;
+  color: #a5aeaa;
+  font-size: clamp(0.9rem, 1.15vw, 1rem);
+  line-height: 1.85;
+}
+
+/* ---------- El resultado ---------- */
+
+/* Cada columna mide según su cifra: «+2.000» necesita más sitio que «3». */
+.case-figures {
+  display: flex;
+  margin: 0;
+}
+
+.case-figure {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding: 0.5rem clamp(1rem, 2.2vw, 2rem);
+  border-left: 1px solid var(--border);
+}
+
+.case-figure:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.case-figure[data-scene] {
+  opacity: var(--p);
+}
+
+.case-figure dt {
+  color: #b7bfbc;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.case-figure dd {
+  margin: 0;
+  color: transparent;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(3.4rem, 7.4vw, 6.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  -webkit-text-stroke: 1.25px var(--accent-secondary);
+}
+
+.case-figure .split-unit {
+  display: inline-block;
+  transition: color 1400ms ease, text-shadow 1400ms ease;
+}
+
+/* Como la firma del pie: cada cifra se enciende al pasar por encima y se apaga despacio. */
+.case-figure .split-unit:hover {
+  color: var(--accent);
+  text-shadow: 0 0 34px rgba(0, 255, 102, 0.35);
+  transition-duration: 60ms;
+}
+
+.case-figures[data-scene] .split-word {
+  clip-path: inset(-0.1em -0.1em -0.06em);
+}
+
+.case-figure .split-unit[data-scene] {
+  transform: translate3d(0, calc(var(--r) * var(--r) * 116%), 0);
+}
+
+.case-outcome {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: clamp(2.25rem, 4vw, 3.5rem);
+}
+
+.case-outcome p {
+  max-width: 62ch;
+  margin: 0;
+  color: #c3cbc8;
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  line-height: 1.7;
+}
+
+.case-outcome small {
+  color: var(--foreground-muted);
+  font-size: 0.75rem;
+}
+
+/* ---------- Contacto ---------- */
+
+.case-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem 4rem;
+}
+
+.case-contact .contact-lead {
+  margin: 0;
+  font-weight: 400;
+}
+
+/* ---------- Siguiente proyecto ---------- */
+
+.case-next {
+  border-top: 1px solid var(--border);
+}
+
+.case-next-link {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  overflow: clip;
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.case-next-link:focus-visible {
+  outline-offset: -4px;
+}
+
+/* El mismo foco de luz que las filas de servicios. */
+.case-next-link:is([data-lit], :focus-visible, [data-focus])::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(620px circle at var(--gx, 50%) var(--gy, 50%), rgba(0, 255, 102, 0.12), rgba(0, 217, 255, 0.045) 46%, transparent 76%);
+  content: "";
+  opacity: var(--lit, 0);
+}
+
+.case-next-link:is(:focus-visible, [data-focus])::before {
+  opacity: 1;
+  animation: enter-fade 320ms ease;
+}
+
+.case-next-layout {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  align-items: end;
+  gap: 1rem clamp(2rem, 5vw, 5rem);
+}
+
+.case-next-label {
+  color: var(--foreground-muted);
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.case-next-label b {
+  margin-right: 0.85rem;
+}
+
+/* Nombre en contorno que se rellena al señalarlo. El trazo se pinta por debajo del relleno
+   para que no asomen los cruces internos de cada letra. */
+.case-next-title {
+  color: #000;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2.7rem, 7vw, 6.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: max(1.5px, 0.025em) #aab3af;
+  transition: color 420ms ease, -webkit-text-stroke-color 420ms ease;
+}
+
+.case-next-link:is(:hover, :focus-visible, [data-focus]) .case-next-title {
+  color: var(--foreground);
+  -webkit-text-stroke-color: transparent;
+}
+
+.case-next-title .split-unit {
+  display: inline-block;
+}
+
+.case-next-layout[data-scene] .split-word {
+  clip-path: inset(-0.14em -0.12em -0.2em);
+}
+
+.case-next-title .split-unit[data-scene] {
+  transform: translate3d(0, calc(var(--r) * var(--r) * 128%), 0);
+}
+
+.case-next-media {
+  grid-row: 1 / -1;
+  grid-column: 2;
+}
+
+.case-next-media[data-scene] {
+  opacity: var(--p);
+  transform: translate3d(calc(var(--r) * var(--r) * 84px), 0, 0);
+}
+
+.case-next-media .project-media {
+  aspect-ratio: 16 / 10;
+  border: 1px solid rgba(230, 255, 241, 0.16);
+}
+
+/* ---------- Pantallas medianas y pequeñas ---------- */
+
+@media (max-width: 960px) {
+  /* La web va justo después del nombre: es a donde viaja la imagen de la tarjeta. */
+  .case-hero > .section-shell {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .case-summary {
+    order: 1;
+    margin-block: 2rem 0;
+  }
+
+  .case-title {
+    margin-bottom: 1.5rem;
+  }
+
+  .case-summary,
+  .case-solution[data-device="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .case-view {
+    aspect-ratio: 1440 / 1100;
+  }
+
+  .case-device {
+    position: static;
+  }
+
+  .case-phone {
+    width: min(250px, 68vw);
+  }
+
+  .case-solution[data-device="true"] .case-step {
+    min-height: 0;
+  }
+
+  .case-next-layout {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .case-next-media {
+    grid-row: auto;
+    grid-column: 1;
+    margin-top: 0.75rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .case-title {
+    --letters: var(--letters-narrow);
+    font-size: min(4.4rem, var(--fit));
+  }
+
+  .case-description {
+    font-size: 0.875rem;
+  }
+
+  .case-visit {
+    width: 100%;
+  }
+
+  .case-facts > div {
+    grid-template-columns: 6.6rem minmax(0, 1fr);
+  }
+
+  .case-facts dt {
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+  }
+
+  .case-frame-bar {
+    height: 2.2rem;
+    padding-inline: 0.75rem;
+    font-size: 0.6875rem;
+  }
+
+  .case-cover .project-media {
+    aspect-ratio: 16 / 10;
+  }
+
+  .case-solution:not([data-device="true"]) .case-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .case-figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 2.25rem;
+  }
+
+  .case-figure dd {
+    font-size: 2.9rem;
+  }
+
+  .case-figure:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .case-contact > :last-child {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-title .split-unit {
+    animation: none;
+  }
+}

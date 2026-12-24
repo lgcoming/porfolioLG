@@ -1,7 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { ContactLink } from "@/components/ui/ContactLink";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { ServiceLink } from "@/components/ui/ServiceLink";
 import type { Dictionary } from "@/data/dictionaries";
 import { services } from "@/data/services";
 import type { Locale } from "@/lib/i18n";
@@ -25,14 +25,19 @@ export function Services({ locale, copy }: ServicesProps) {
             variant="slide"
             delay={(index % 3) * 0.018}
           >
-            <ServiceLink subject={"openEnded" in service ? undefined : service.title[locale]}>
+            <ContactLink
+              className="service-row"
+              base=""
+              subject={"openEnded" in service ? undefined : service.title[locale]}
+              data-spotlight
+            >
               <span className="service-index">{String(index + 1).padStart(2, "0")}</span>
               <h3><span>{service.title[locale]}</span></h3>
               <p>{service.description[locale]}</p>
               <span className="service-arrow" aria-hidden="true">
                 <ArrowUpRight size={23} strokeWidth={1.35} />
               </span>
-            </ServiceLink>
+            </ContactLink>
           </ScrollReveal>
         ))}
       </div>

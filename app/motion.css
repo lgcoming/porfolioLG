@@ -151,10 +151,94 @@ html[data-intro="done"] :is(
   .navbar-actions,
   .hero-coordinate,
   .hero-description .split-unit,
-  [data-enter]
+  .hero-section [data-enter]
 ),
-/* Con un enlace directo a otra sección, tampoco se presenta la cabecera. */
-.site-header:has(~ main > section:target:not(#hero)) :is(.brand img, .nav-links li, .navbar-actions) {
+/* Con un enlace directo a otra parte de la página, o fuera de la portada, tampoco se presenta la cabecera. */
+:is(
+  .site-header:has(~ main :target:not(#hero)),
+  .site-header:not(:has(~ main > #hero))
+) :is(.brand img, .nav-links li, .navbar-actions) {
+  animation: none;
+}
+
+/* ---------- De la tarjeta a la ficha ---------- */
+
+/* Con mala conexión la ficha tarda en llegar: el destello avisa de que viene. Si se abre al
+   momento, la espera inicial evita que asome. */
+.project-scan[data-pending] {
+  background: linear-gradient(90deg, transparent, rgba(0, 255, 102, 0.42), rgba(0, 217, 255, 0.32), transparent);
+  animation: scan-again 1000ms 160ms cubic-bezier(0.45, 0, 0.3, 1) infinite;
+}
+
+@keyframes scan-again {
+  from { transform: translate3d(-140%, 0, 0) skewX(-14deg); }
+  to { transform: translate3d(480%, 0, 0) skewX(-14deg); }
+}
+
+/* La imagen viaja entre las dos páginas (ver SharedMedia) mientras el resto se funde. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root) {
+  animation: page-leave 180ms ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: enter-fade 420ms ease 160ms both;
+}
+
+@keyframes page-leave {
+  to { opacity: 0; }
+}
+
+::view-transition-group(.case-media) {
+  animation-duration: 680ms;
+  animation-timing-function: var(--ease-swift);
+}
+
+/* Las dos imágenes llenan el hueco en todo momento: se recortan en vez de deformarse. */
+::view-transition-old(.case-media),
+::view-transition-new(.case-media) {
+  overflow: clip;
+  height: 100%;
+  object-fit: cover;
+}
+
+::view-transition-old(.case-media) {
+  animation-duration: 300ms;
+}
+
+::view-transition-new(.case-media) {
+  animation-duration: 460ms;
+  object-position: 50% 0;
+}
+
+/* La cabecera es la misma en las dos: se queda quieta y por encima de la imagen. */
+html:active-view-transition:not(:active-view-transition-type(lang)) .site-header {
+  view-transition-name: site-header;
+}
+
+/* Llega ya en su estado definitivo y opaca: su foto no desenfoca lo que pasa por detrás. */
+html:active-view-transition .site-header,
+html:active-view-transition .brand img {
+  transition: none;
+}
+
+html:active-view-transition .site-header[data-compact="true"] {
+  background: #000;
+}
+
+::view-transition-group(site-header) {
+  z-index: 1;
+  animation: none;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
   animation: none;
 }
 
@@ -173,16 +257,16 @@ html[data-intro="done"] :is(
   background: linear-gradient(to top, rgba(0, 255, 102, 0.24), rgba(0, 217, 255, 0.05) 55%, transparent);
 }
 
-html:active-view-transition .lang-scan {
+html:active-view-transition-type(lang) .lang-scan {
   display: block;
   view-transition-name: lang-scan;
 }
 
-::view-transition-old(root) {
+html:active-view-transition-type(lang)::view-transition-old(root) {
   animation: none;
 }
 
-::view-transition-new(root) {
+html:active-view-transition-type(lang)::view-transition-new(root) {
   animation: lang-reveal 720ms cubic-bezier(0.55, 0.1, 0.3, 1) both;
   mix-blend-mode: normal;
 }
@@ -766,5 +850,21 @@ html[data-intro="done"] .typing-live[data-replay="false"] .typing-key[data-last]
 
   .typing-live {
     --start: 160ms !important;
+  }
+
+  /* La espera de una ficha se avisa con un velo quieto en lugar del destello. */
+  a .project-scan[data-pending] {
+    right: 0;
+    width: auto;
+    background: rgba(0, 255, 102, 0.18);
+    transform: none;
+    transition: none;
+    animation: enter-fade 200ms 160ms backwards;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

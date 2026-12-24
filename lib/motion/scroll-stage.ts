@@ -15,6 +15,8 @@ export type SceneRange = {
   to: number;
   /** Borde del elemento que marca el final: el superior (por defecto) o el inferior. */
   endEdge?: "top" | "bottom";
+  /** Empieza de cero aunque, al abrir la página, el elemento ya haya pasado su punto de inicio. */
+  fromZero?: boolean;
 };
 
 type Scene = SceneRange & {
@@ -62,7 +64,8 @@ function measureScene(scene: Scene) {
 }
 
 function resolveScene(scene: Scene) {
-  const start = scene.top - viewport * scene.from;
+  const entry = scene.top - viewport * scene.from;
+  const start = scene.fromZero ? Math.max(0, entry) : entry;
   const edge = scene.endEdge === "bottom" ? scene.top + scene.height : scene.top;
   // Al final de la página ya no queda recorrido: el cierre se adelanta para que siempre se complete.
   const end = Math.min(edge - viewport * scene.to, maxScroll);
@@ -151,6 +154,11 @@ function disconnectIfIdle() {
 // Las escenas de un mismo commit se miden juntas y se pintan después: sin lecturas
 // y escrituras de layout intercaladas, y antes de que el navegador pinte.
 function flushPending() {
+  // Al llegar desde otra página, el scroll se coloca justo después de montar las escenas.
+  if (!running) {
+    target = window.scrollY;
+    current = target;
+  }
   pending.forEach(measureScene);
   pending.forEach(renderScene);
   pending.clear();

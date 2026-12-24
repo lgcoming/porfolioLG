@@ -2,17 +2,13 @@ import { ProjectBrowser } from "@/components/ui/ProjectBrowser";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import type { Dictionary } from "@/data/dictionaries";
-import { projectFilters, projects } from "@/data/projects";
-import type { Locale } from "@/lib/i18n";
+import { filtersOf, localizeProject, projectFilters, projects } from "@/data/projects";
+import { casePath, type Locale } from "@/lib/i18n";
 
 type ProjectsProps = {
   locale: Locale;
   copy: Dictionary["projects"];
 };
-
-const filtersOf = (stack: readonly string[]) => projectFilters
-  .filter(({ technologies }) => technologies.some((technology) => stack.includes(technology)))
-  .map(({ label }) => label);
 
 export function Projects({ locale, copy }: ProjectsProps) {
   return (
@@ -24,15 +20,12 @@ export function Projects({ locale, copy }: ProjectsProps) {
           copy={copy.filter}
           filters={projectFilters.map(({ label }) => label)}
           cards={projects.map((project, index) => ({
-            title: project.title,
-            filters: filtersOf(project.stack),
+            slug: project.slug,
+            filters: filtersOf(project),
             content: (
               <ProjectCard
-                project={{
-                  ...project,
-                  description: project.description[locale],
-                  imageAlt: "imageAlt" in project ? project.imageAlt[locale] : undefined,
-                }}
+                project={localizeProject(project, locale)}
+                href={casePath(locale, project.slug)}
                 index={index}
                 copy={copy}
               />

@@ -1,30 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
-
-const isMobile = (projectName: string) => projectName.startsWith("mobile");
-
-/** Abre la página con desplazamiento instantáneo para poder colocar cada pieza con exactitud. */
-async function open(page: Page, path = "/") {
-  await page.goto(path);
-  await page.evaluate(() => {
-    document.documentElement.style.scrollBehavior = "auto";
-  });
-}
-
-/**
- * Coloca el borde superior del elemento a una fracción de la altura del viewport. Mide con
- * `offsetTop` porque la caja visible está desplazada mientras dura la entrada.
- */
-async function placeAt(target: Locator, fraction: number) {
-  await target.evaluate((element, at) => {
-    let top = 0;
-    for (let node = element as HTMLElement | null; node; node = node.offsetParent as HTMLElement | null) {
-      top += node.offsetTop;
-    }
-    window.scrollTo(0, top - window.innerHeight * at);
-  }, fraction);
-}
-
-const shownProjects = (page: Page) => page.locator(".project-case").filter({ visible: true });
+import { expect, test } from "@playwright/test";
+import { dimmed, isMobile, open, placeAt, scrollableInside, shownProjects } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -235,15 +210,7 @@ test("con movimiento reducido todo el contenido está en su sitio desde el princ
 
   await expect(page.locator("[data-scene]")).toHaveCount(0);
   await expect(page.locator(".reticle")).toBeHidden();
-  const hidden = await page.locator("main :is(h2, h3, p, li, img, form, .service-row, .project-link)").evaluateAll(
-    (elements) => elements.filter((element) => {
-      for (let node: Element | null = element; node; node = node.parentElement) {
-        if (Number(getComputedStyle(node).opacity) < 0.5) return true;
-      }
-      return false;
-    }).map((element) => element.className || element.tagName),
-  );
-  expect(hidden).toEqual([]);
+  expect(await dimmed(page.locator("main :is(h2, h3, p, li, img, form, .service-row, .project-link)"))).toEqual([]);
 
   await page.locator(".filter-chip", { hasText: "WooCommerce" }).click();
   expect(await page.locator(".project-case").evaluateAll(
@@ -275,10 +242,7 @@ test("ninguna sección se puede desplazar por dentro", async ({ page }) => {
   await page.evaluate(() => window.scrollTo({ top: window.innerHeight * 0.4, behavior: "instant" }));
   await expect(page.locator(".hero-content")).toHaveAttribute("data-scene", "");
 
-  const areas = page.locator(".hero-section, .page-section, .site-footer, .technology-marquee, .technology-row");
-  const shifted = await areas.evaluateAll((elements) => elements.filter((element) => {
-    element.scrollTo({ left: 60, top: 60, behavior: "instant" });
-    return element.scrollLeft !== 0 || element.scrollTop !== 0;
-  }).map((element) => element.className));
-  expect(shifted).toEqual([]);
+  expect(await scrollableInside(
+    page.locator(".hero-section, .page-section, .site-footer, .technology-marquee, .technology-row"),
+  )).toEqual([]);
 });

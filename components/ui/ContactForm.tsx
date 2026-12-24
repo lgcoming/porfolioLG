@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ContactField } from "@/components/ui/ContactField";
 import type { Dictionary } from "@/data/dictionaries";
 import { createContactSchema } from "@/lib/contact-schema";
-import { subjectRequests } from "@/lib/contact-subject";
+import { onSubjectRequest } from "@/lib/contact-subject";
 import type { Locale } from "@/lib/i18n";
 import { prefersReducedMotion } from "@/lib/motion/media";
 import { emitPulseFrom, pulses } from "@/lib/motion/pulse";
@@ -40,11 +40,11 @@ export function ContactForm({ locale, copy }: ContactFormProps) {
     startedAtRef.current = Date.now();
   }, []);
 
-  // Al llegar desde un servicio, su nombre se escribe en el asunto sin pisar lo que haya escrito la persona.
+  // Al llegar desde un servicio o una ficha se propone el asunto, sin pisar lo que haya escrito la persona.
   useEffect(() => {
     let timer = 0;
     let proposed = "";
-    const unsubscribe = subjectRequests.subscribe((subject) => {
+    const unsubscribe = onSubjectRequest((subject) => {
       const input = formRef.current?.elements.namedItem("subject");
       if (!(input instanceof HTMLInputElement)) return;
       if (input.value && input.value !== proposed) return;
