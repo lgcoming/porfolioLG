@@ -23,22 +23,18 @@ export function generateStaticParams() {
 
 type PageProps = { params: Promise<{ lang: string; slug: string }> };
 
-const pad = (value: number) => String(value).padStart(2, "0");
-
 /** Reúne lo que la página y sus metadatos necesitan de un proyecto. */
 async function getCase(params: PageProps["params"]) {
   const { lang, slug } = await params;
   const index = projects.findIndex((candidate) => candidate.slug === slug);
   if (!hasLocale(lang) || index === -1) notFound();
-  const nextIndex = (index + 1) % projects.length;
 
   return {
     locale: lang,
     project: localizeProject(projects[index], lang),
     study: caseStudies[projects[index].slug][lang],
     filters: filtersOf(projects[index]),
-    position: { index: pad(index + 1), total: pad(projects.length) },
-    next: { project: localizeProject(projects[nextIndex], lang), index: pad(nextIndex + 1) },
+    next: localizeProject(projects[(index + 1) % projects.length], lang),
     paths: inEveryLocale((locale) => casePath(locale, slug)),
   };
 }
@@ -103,7 +99,7 @@ const getStructuredData = (locale: Locale, project: Project, path: string, secti
 };
 
 export default async function CasePage({ params }: PageProps) {
-  const { locale, project, study, filters, position, next, paths } = await getCase(params);
+  const { locale, project, study, filters, next, paths } = await getCase(params);
   const { caseStudy: copy, contact, projects: projectsCopy } = getDictionary(locale);
   const home = localePath(locale);
 
@@ -113,7 +109,7 @@ export default async function CasePage({ params }: PageProps) {
       paths={paths}
       structuredData={getStructuredData(locale, project, paths[locale], projectsCopy.title)}
     >
-      <CaseHero project={project} filters={filters} kind={study.kind} position={position} home={home} copy={copy} />
+      <CaseHero project={project} filters={filters} kind={study.kind} home={home} copy={copy} />
       <CaseChallenge text={study.challenge} copy={copy.challenge} />
       <CaseSolution project={project} steps={study.solution} copy={copy} />
       {study.outcome ? <CaseOutcome outcome={study.outcome} copy={copy} /> : null}
@@ -124,9 +120,8 @@ export default async function CasePage({ params }: PageProps) {
         home={home}
       />
       <CaseNext
-        project={next.project}
-        href={casePath(locale, next.project.slug)}
-        index={next.index}
+        project={next}
+        href={casePath(locale, next.slug)}
         label={copy.next}
         cursor={projectsCopy.cursor}
       />

@@ -8,7 +8,7 @@ Portfolio personal de Luis Gómez. Está construido con Next.js y se centra en d
 - React 19 y Motion para las interacciones y las transiciones ligadas al scroll.
 - Canvas 2D nativo para el fondo ambiental del hero.
 - Resend y Zod para el formulario de contacto.
-- API de Claude (SDK oficial de Anthropic) para el asistente, que es opcional.
+- Workers AI de Cloudflare, en su plan gratuito, para el asistente, que es opcional.
 - Playwright, ESLint y TypeScript para las comprobaciones automatizadas.
 
 ## Puesta en marcha
@@ -32,8 +32,8 @@ Define estas variables en .env.local y en el proveedor de despliegue:
 | RESEND_API_KEY | Clave privada para enviar los mensajes. |
 | CONTACT_TO_EMAIL | Dirección que recibe los mensajes. Si falta, se usa el correo definido en data/contact.ts. |
 | CONTACT_FROM_EMAIL | Remitente verificado en Resend. Durante pruebas se puede usar onboarding@resend.dev. |
-| ANTHROPIC_API_KEY | Opcional. Enciende el asistente de IA; sin ella no aparece en la web. |
-| ASSISTANT_MODEL | Opcional. Modelo del asistente; por defecto, claude-opus-5-6. |
+| CLOUDFLARE_ACCOUNT_ID | Opcional. Con la clave siguiente, enciende el asistente de IA. |
+| CLOUDFLARE_API_TOKEN | Opcional. Clave privada de Workers AI. Sin ella el asistente no aparece en la web. |
 
 No incluyas secretos en el repositorio. Consulta [.env.example](./.env.example) para los valores de muestra.
 
@@ -109,15 +109,16 @@ POST /api/contact valida el contenido con Zod, limita los intentos, rechaza bots
 
 ## Asistente de IA
 
-Un chat que responde sobre los servicios, los proyectos y la forma de trabajar de Luis. Está apagado mientras no exista ANTHROPIC_API_KEY. Para encenderlo:
+Un chat que responde sobre los servicios, los proyectos y la forma de trabajar de Luis. Usa un modelo abierto (Gemma 4) en el plan gratuito de Cloudflare y está apagado mientras falten sus datos. Para encenderlo:
 
-1. Crea una clave en la consola de Anthropic y pon allí un límite de gasto mensual.
-2. Añádela en Vercel como ANTHROPIC_API_KEY y vuelve a desplegar: las páginas se generan al compilar y es entonces cuando aparece el botón.
+1. En el panel de Cloudflare, entra en Workers AI, elige «Use REST API» y crea la clave. En esa misma pantalla está el identificador de la cuenta.
+2. Añádelos en Vercel como CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID y vuelve a desplegar: las páginas se generan al compilar y es entonces cuando aparece el botón.
 
 - **Lo que sabe.** lib/assistant/instructions.ts monta sus instrucciones con el contenido de data/, así que no hay que mantenerlas aparte. Lo que no esté ahí (precios, plazos, disponibilidad) no lo inventa: propone escribir a Luis.
-- **Límites.** POST /api/assistant solo atiende a la propia web, 12 preguntas cada 10 minutos por persona, 500 caracteres por pregunta y un tope de longitud por respuesta. El límite por persona se guarda en la memoria de cada instancia del servidor: el que protege de verdad la factura es el de la consola.
-- **Privacidad.** La web no guarda las conversaciones: viven en la pestaña hasta que se recarga. Los mensajes se envían a Anthropic para generar la respuesta.
-- **Pruebas.** Usan tests/e2e/fake-anthropic.mjs, que imita la API sin clave ni gasto.
+- **Límites.** POST /api/assistant solo atiende a la propia web, 12 preguntas cada 10 minutos por persona, 500 caracteres por pregunta y un tope de longitud por respuesta. El límite por persona se guarda en la memoria de cada instancia del servidor.
+- **Coste.** El plan gratuito incluye 10.000 neuronas al día, unas 300 respuestas. Al agotarlas, Cloudflare rechaza las peticiones hasta el día siguiente y el chat invita a escribir a Luis. Solo se cobraría si la cuenta pasara al plan Workers Paid.
+- **Privacidad.** La web no guarda las conversaciones: viven en la pestaña hasta que se recarga. Los mensajes se envían a Cloudflare para generar la respuesta; Workers AI no los conserva ni entrena con ellos.
+- **Pruebas.** Usan tests/e2e/fake-workers-ai.mjs, que imita la API sin cuenta ni cupo.
 
 ## Despliegue
 

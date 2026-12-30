@@ -19,7 +19,7 @@ export function Process({ locale, copy }: ProcessProps) {
   return (
     <section id="process" className="page-section process-section" aria-labelledby="process-title">
       <span className="section-lens" aria-hidden="true" />
-      <SectionHeading id="process-title" index="05" eyebrow={copy.eyebrow} title={copy.title} />
+      <SectionHeading id="process-title" eyebrow={copy.eyebrow} title={copy.title} />
       <ScrollScene className="process" from={0.88} to={0.72} endEdge="bottom" pieces={PIECES}>
         <span className="process-line" aria-hidden="true" />
         <ol className="process-steps">

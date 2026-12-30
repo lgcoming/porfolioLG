@@ -15,18 +15,17 @@ export function Projects({ locale, copy }: ProjectsProps) {
     <section id="projects" className="page-section projects-section" aria-labelledby="projects-title">
       <span className="section-lens" aria-hidden="true" />
       <div className="projects-shell">
-        <SectionHeading id="projects-title" index="03" eyebrow={copy.eyebrow} title={copy.title} />
+        <SectionHeading id="projects-title" eyebrow={copy.eyebrow} title={copy.title} />
         <ProjectBrowser
           copy={copy.filter}
           filters={projectFilters.map(({ label }) => label)}
-          cards={projects.map((project, index) => ({
+          cards={projects.map((project) => ({
             slug: project.slug,
             filters: filtersOf(project),
             content: (
               <ProjectCard
                 project={localizeProject(project, locale)}
                 href={casePath(locale, project.slug)}
-                index={index}
                 copy={copy}
               />
             ),

@@ -50,7 +50,8 @@ export function useAssistant(locale: Locale) {
       let answer = "";
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
       for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
-        answer += chunk.value;
+        // El chat no interpreta Markdown: si el modelo marca negritas, se quitan los asteriscos.
+        answer = (answer + chunk.value).replaceAll("**", "");
         setWriting({ question, answer });
       }
       if (!answer.trim()) {

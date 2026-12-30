@@ -15,7 +15,7 @@ export function CaseChallenge({ text, copy }: CaseChallengeProps) {
   return (
     <section className="page-section" aria-labelledby="challenge-title">
       <span className="section-lens" aria-hidden="true" />
-      <SectionHeading id="challenge-title" index="01" eyebrow={copy.eyebrow} title={copy.title} />
+      <SectionHeading id="challenge-title" eyebrow={copy.eyebrow} title={copy.title} />
       <ScrollScene as="p" className="case-lead reading" from={0.92} to={0.72} endEdge="bottom" pieces={WORDS}>
         <RichText content={[text]} split />
       </ScrollScene>

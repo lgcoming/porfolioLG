@@ -327,14 +327,10 @@ button {
   align-items: center;
   gap: 0.7rem;
   margin: 0 0 0.55rem;
-  color: var(--foreground-muted);
+  color: var(--accent);
   font-size: clamp(0.66rem, 1.05vw, 0.875rem);
   letter-spacing: 0.19em;
   text-transform: uppercase;
-}
-
-.hero-kicker > span:first-child {
-  color: var(--accent);
 }
 
 .hero-content h1 {
@@ -545,17 +541,10 @@ button {
 }
 
 .section-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding-bottom: 0;
-  color: var(--foreground-muted);
+  margin: 0;
+  color: var(--accent);
   font-size: 0.875rem;
   letter-spacing: 0.18em;
-}
-
-.section-meta span:first-child {
-  color: var(--accent);
 }
 
 .section-heading h2 {
@@ -571,23 +560,6 @@ button {
   grid-column: 1 / -1;
   display: block;
   height: 1px;
-}
-
-.section-ghost {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  z-index: -1;
-  overflow: hidden;
-  color: transparent;
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(6.5rem, 15vw, 13rem);
-  line-height: 0.76;
-  letter-spacing: -0.03em;
-  pointer-events: none;
-  -webkit-text-stroke: 1px rgba(0, 217, 255, 0.36);
-  /* Capa propia: el trazo se suaviza igual durante la entrada y después de ella. */
-  will-change: transform;
 }
 
 .about-section {
@@ -1150,14 +1122,6 @@ a:is(:hover, :focus-visible, [data-focus]) .project-image[data-padding="compact"
   padding: clamp(1.3rem, 2.2vw, 1.9rem);
 }
 
-.project-index {
-  display: inline-block;
-  margin-bottom: 0.7rem;
-  color: var(--accent);
-  font-size: 0.75rem;
-  letter-spacing: 0.18em;
-}
-
 .project-copy h3 {
   margin: 0 0 1rem;
   font-family: var(--font-display), sans-serif;
@@ -1242,7 +1206,7 @@ a:is(:hover, :focus-visible, [data-focus]) .project-image[data-padding="compact"
 .service-row {
   position: relative;
   display: grid;
-  grid-template-columns: 64px minmax(250px, 1.15fr) minmax(300px, 1.25fr) 32px;
+  grid-template-columns: minmax(250px, 1.15fr) minmax(300px, 1.25fr) 32px;
   align-items: center;
   gap: 2rem;
   min-height: 120px;
@@ -1287,15 +1251,8 @@ a:is(:hover, :focus-visible, [data-focus]) .project-image[data-padding="compact"
   transform: scaleY(1);
 }
 
-.service-index,
 .service-row h3 {
   transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.service-index {
-  color: var(--accent);
-  font-size: 0.75rem;
-  letter-spacing: 0.15em;
 }
 
 .service-row h3 {
@@ -1347,10 +1304,6 @@ a:is(:hover, :focus-visible, [data-focus]) .project-image[data-padding="compact"
 }
 
 @media (hover: hover) {
-  .service-row:hover .service-index {
-    transform: translate3d(10px, 0, 0);
-  }
-
   .service-row:hover h3 {
     transform: translate3d(16px, 0, 0);
   }
@@ -2090,7 +2043,7 @@ a:is(:hover, :focus-visible, [data-focus]) .project-image[data-padding="compact"
   }
 
   .service-row {
-    grid-template-columns: 48px minmax(220px, 1fr) minmax(260px, 1.2fr) 28px;
+    grid-template-columns: minmax(220px, 1fr) minmax(260px, 1.2fr) 28px;
     gap: 1.2rem;
   }
 
@@ -2239,8 +2192,6 @@ a:is(:hover, :focus-visible, [data-focus]) .project-image[data-padding="compact"
   }
 
   .mobile-menu a {
-    display: grid;
-    grid-template-columns: 38px 1fr;
     padding: 0.85rem 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     font-family: var(--font-display), sans-serif;
@@ -2249,13 +2200,6 @@ a:is(:hover, :focus-visible, [data-focus]) .project-image[data-padding="compact"
 
   .mobile-menu a[data-active="true"] {
     color: var(--accent);
-  }
-
-  .mobile-menu a span {
-    align-self: center;
-    color: var(--accent);
-    font-family: var(--font-mono), monospace;
-    font-size: 0.75rem;
   }
 
   /* Centra el contenido en el hueco visible bajo el navbar (72px):
@@ -2340,16 +2284,16 @@ a:is(:hover, :focus-visible, [data-focus]) .project-image[data-padding="compact"
   }
 
   .service-row {
-    grid-template-columns: 42px 1fr 24px;
+    grid-template-columns: 1fr 24px;
     gap: 1rem;
   }
 
   .service-row p {
-    grid-column: 2 / -1;
+    grid-column: 1 / -1;
   }
 
   .service-arrow {
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 1;
   }
 
@@ -2474,11 +2418,6 @@ a:is(:hover, :focus-visible, [data-focus]) .project-image[data-padding="compact"
 
   .section-heading h2 {
     font-size: clamp(2.6rem, 13vw, 4.2rem);
-  }
-
-  /* Cabe junto al título más largo sin pisarlo. */
-  .section-ghost {
-    font-size: 12vw;
   }
 
   .about-statement p {

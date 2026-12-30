@@ -30,12 +30,6 @@
   text-transform: uppercase;
 }
 
-.case-topline b,
-.case-next-label b {
-  color: var(--accent);
-  font-weight: 400;
-}
-
 .case-back {
   display: inline-flex;
   align-items: center;
@@ -389,13 +383,6 @@
   transform-origin: 0 50%;
 }
 
-.case-step-index {
-  display: block;
-  color: var(--accent);
-  font-size: 0.75rem;
-  letter-spacing: 0.18em;
-}
-
 .case-step h3 {
   margin: 1rem 0 0.85rem;
   font-family: var(--font-display), sans-serif;
@@ -557,10 +544,6 @@
   font-size: 0.8125rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-}
-
-.case-next-label b {
-  margin-right: 0.85rem;
 }
 
 /* Nombre en contorno que se rellena al señalarlo. El trazo se pinta por debajo del relleno

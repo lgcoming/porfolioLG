@@ -19,13 +19,15 @@ type FooterProps = {
   copy: Dictionary["footer"];
   /** Dirección de la portada cuando se está en otra página; vacía dentro de ella. */
   base: string;
+  /** Reserva sitio al final de la página para el botón fijo del asistente. */
+  hasAssistant: boolean;
 };
 
-export function Footer({ copy, base }: FooterProps) {
+export function Footer({ copy, base, hasAssistant }: FooterProps) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" data-assistant={hasAssistant || undefined}>
       <ScrollScene className="footer-wordmark" from={1} to={0.7} pieces={LETTERS} aria-hidden="true">
         <SplitText text="LGCOMIN" />
       </ScrollScene>

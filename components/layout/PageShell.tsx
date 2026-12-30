@@ -32,7 +32,7 @@ export function PageShell({ locale, paths, structuredData, children }: PageShell
       </a>
       <Navbar locale={locale} copy={dictionary.nav} base={base} paths={paths} />
       <main id="main-content">{children}</main>
-      <Footer copy={dictionary.footer} base={base} />
+      <Footer copy={dictionary.footer} base={base} hasAssistant={isAssistantEnabled()} />
       <BackToTop label={dictionary.backToTop} />
       {isAssistantEnabled() ? <Assistant locale={locale} base={base} copy={dictionary.assistant} /> : null}
       <InteractionLayer />

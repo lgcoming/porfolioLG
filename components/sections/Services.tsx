@@ -15,7 +15,7 @@ export function Services({ locale, copy }: ServicesProps) {
   return (
     <section id="services" className="page-section services-section" aria-labelledby="services-title">
       <span className="section-lens" aria-hidden="true" />
-      <SectionHeading id="services-title" index="04" eyebrow={copy.eyebrow} title={copy.title} />
+      <SectionHeading id="services-title" eyebrow={copy.eyebrow} title={copy.title} />
       <div className="services-list">
         {services.map((service, index) => (
           <ScrollReveal
@@ -31,7 +31,6 @@ export function Services({ locale, copy }: ServicesProps) {
               subject={"openEnded" in service ? undefined : service.title[locale]}
               data-spotlight
             >
-              <span className="service-index">{String(index + 1).padStart(2, "0")}</span>
               <h3><span>{service.title[locale]}</span></h3>
               <p>{service.description[locale]}</p>
               <span className="service-arrow" aria-hidden="true">

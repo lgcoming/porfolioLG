@@ -1,2 +1,4 @@
-/** El asistente solo existe si hay una clave de la API. Las páginas lo comprueban al compilar. */
-export const isAssistantEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY);
+/** El asistente solo existe si están los datos de Cloudflare. Las páginas lo comprueban al compilar. */
+export const isAssistantEnabled = () => (
+  Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN)
+);

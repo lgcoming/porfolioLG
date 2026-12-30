@@ -16,7 +16,7 @@ export function About({ copy }: { copy: Dictionary["about"] }) {
   return (
     <section id="about" className="page-section about-section" aria-labelledby="about-title">
       <span className="section-lens" aria-hidden="true" />
-      <SectionHeading id="about-title" index="01" eyebrow={copy.eyebrow} title={copy.title} />
+      <SectionHeading id="about-title" eyebrow={copy.eyebrow} title={copy.title} />
 
       <div className="about-layout">
         <ScrollReveal className="about-statement" direction={-1} variant="slide">

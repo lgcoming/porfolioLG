@@ -39,7 +39,7 @@ export function Hero({ copy }: { copy: Dictionary["hero"] }) {
 
       <div className="hero-content">
         <p className="hero-kicker" data-enter style={enterAt(420)}>
-          <span>00</span> <DecodeText text={copy.kicker} trigger="enter" />
+          <DecodeText text={copy.kicker} trigger="enter" />
         </p>
         <h1 id="hero-title" aria-label={NAME}><TypewriterName name={NAME} /></h1>
         <h2 data-enter style={enterAt(1180)}>

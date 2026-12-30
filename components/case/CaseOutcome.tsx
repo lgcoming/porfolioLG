@@ -20,7 +20,7 @@ export function CaseOutcome({ outcome, copy }: CaseOutcomeProps) {
   return (
     <section className="page-section" aria-labelledby="outcome-title">
       <span className="section-lens" aria-hidden="true" />
-      <SectionHeading id="outcome-title" index="03" eyebrow={copy.outcome.eyebrow} title={copy.outcome.title} />
+      <SectionHeading id="outcome-title" eyebrow={copy.outcome.eyebrow} title={copy.outcome.title} />
       <ScrollScene as="dl" className="case-figures" from={0.94} to={0.6} pieces={DIGITS}>
         {outcome.figures.map(({ value, label }) => (
           <div className="case-figure" key={label}>

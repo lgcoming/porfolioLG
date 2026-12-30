@@ -12,13 +12,12 @@ const LETTERS = [
 type CaseNextProps = {
   project: Project;
   href: string;
-  index: string;
   label: string;
   cursor: string;
 };
 
 /** Salida de la ficha: el siguiente proyecto, cuya imagen viaja hasta la suya. */
-export function CaseNext({ project, href, index, label, cursor }: CaseNextProps) {
+export function CaseNext({ project, href, label, cursor }: CaseNextProps) {
   return (
     <nav className="case-next" aria-label={label}>
       <ProjectLink
@@ -30,7 +29,7 @@ export function CaseNext({ project, href, index, label, cursor }: CaseNextProps)
         data-cursor={cursor}
       >
         <ScrollScene className="case-next-layout section-shell" from={0.96} to={0.6} pieces={LETTERS}>
-          <span className="case-next-label"><b>{index}</b> {label}</span>
+          <span className="case-next-label">{label}</span>
           <span className="case-next-title"><SplitText text={project.title} /></span>
           <div className="case-next-media">
             <ProjectMedia project={project} sizes="(max-width: 960px) 92vw, 440px" />

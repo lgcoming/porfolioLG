@@ -8,7 +8,7 @@ export function Technologies({ copy }: { copy: Dictionary["technologies"] }) {
     <section id="technologies" className="page-section technologies-section" aria-labelledby="technologies-title">
       <span className="section-lens" aria-hidden="true" />
       <div className="section-shell">
-        <SectionHeading id="technologies-title" index="02" eyebrow={copy.eyebrow} title={copy.title} />
+        <SectionHeading id="technologies-title" eyebrow={copy.eyebrow} title={copy.title} />
         <ScrollReveal className="technologies-intro" variant="slide">
           <p>{copy.intro}</p>
         </ScrollReveal>

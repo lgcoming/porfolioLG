@@ -62,16 +62,37 @@ test("la petición lleva el contexto de la web, los límites y la conversación 
   await expect(panel(page).locator(".assistant-answer").last()).toHaveText(`Respuesta de prueba a: segunda ${id}`);
 
   const sent = await (await request.get(FAKE_API)).json() as {
-    max_tokens: number;
-    system: { text: string }[];
+    url: string;
+    authorization: string;
+    max_completion_tokens: number;
     messages: { role: string; content: string }[];
   }[];
   const body = sent.find(({ messages }) => messages.at(-1)?.content === `segunda ${id}`)!;
-  expect(body.messages.map(({ role }) => role)).toEqual(["user", "assistant", "user"]);
-  expect(body.max_tokens).toBeLessThanOrEqual(2_000);
+  expect(body.messages.map(({ role }) => role)).toEqual(["system", "user", "assistant", "user"]);
+  expect(body.url).toBe("/accounts/cuenta-de-prueba/ai/v1/chat/completions");
+  expect(body.authorization).toBe("Bearer clave-de-prueba");
+  expect(body.max_completion_tokens).toBeLessThanOrEqual(1_000);
   for (const known of ["Agentes IA Operativos 24/7", "Precios Luz", "Me cuentas tu idea", "menos de 48 horas"]) {
-    expect(body.system[0].text).toContain(known);
+    expect(body.messages[0].content).toContain(known);
   }
+});
+
+test("al final de la página los botones fijos no tapan los enlaces del pie", async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  await expect(launcher(page)).toBeVisible();
+  await expect(page.locator(".back-to-top")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => {
+    const buttons = [...document.querySelectorAll(".assistant-launcher, .back-to-top")].map((button) => button.getBoundingClientRect());
+    return [...document.querySelectorAll(".footer-bar a, .footer-copy")].filter((item) => {
+      // El texto puede ocupar menos que su caja: se mide lo escrito.
+      const range = document.createRange();
+      range.selectNodeContents(item);
+      return [...range.getClientRects()].some((line) => buttons.some((button) => (
+        line.left < button.right && line.right > button.left && line.top < button.bottom && line.bottom > button.top
+      )));
+    }).map((item) => item.textContent);
+  })).toEqual([]);
 });
 
 test("si la respuesta falla o se corta, se avisa y se puede volver a preguntar", async ({ page }) => {

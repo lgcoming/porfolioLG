@@ -520,17 +520,6 @@ html[data-intro="done"] .typing-live[data-replay="false"] .typing-key[data-last]
   transform: translate3d(calc((var(--p) - 1) * 100%), 0, 0);
 }
 
-/* Numeral de sección en contorno: asoma por detrás de la regla. */
-.section-ghost::before {
-  display: block;
-  content: attr(data-index);
-}
-
-.section-ghost[data-scene]::before {
-  --p: inherit;
-  transform: translate3d(0, calc((1 - var(--p)) * 92%), 0);
-}
-
 /* ---------- Sobre mí ---------- */
 
 /* Luz de lectura: las palabras se encienden al ritmo del scroll. */

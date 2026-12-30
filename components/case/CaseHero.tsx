@@ -14,8 +14,6 @@ type CaseHeroProps = {
   project: Project;
   filters: ReturnType<typeof filtersOf>;
   kind: string;
-  /** Posición entre todos los proyectos: «04» de «12». */
-  position: { index: string; total: string };
   /** Dirección de la portada. */
   home: string;
   copy: Dictionary["caseStudy"];
@@ -38,7 +36,7 @@ const fitTitle = (title: string) => ({
     : Math.max(...title.split(" ").map((word) => word.length)),
 }) as CSSProperties;
 
-export function CaseHero({ project, filters, kind, position, home, copy }: CaseHeroProps) {
+export function CaseHero({ project, filters, kind, home, copy }: CaseHeroProps) {
   return (
     <CaseArrival filters={filters}>
       <div className="section-constellation case-constellation" aria-hidden="true">
@@ -49,7 +47,6 @@ export function CaseHero({ project, filters, kind, position, home, copy }: CaseH
           <SectionLink className="case-back" hash={`#${project.slug}`} base={home}>
             <span aria-hidden="true">←</span> {copy.back}
           </SectionLink>
-          <span><b>{position.index}</b> / {position.total}</span>
         </div>
 
         <h1 id="case-title" className="case-title" aria-label={project.title} style={fitTitle(project.title)}>

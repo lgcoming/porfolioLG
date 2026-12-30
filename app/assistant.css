@@ -36,6 +36,12 @@ body:has(.assistant-launcher) .back-to-top {
   bottom: calc(clamp(1rem, 2.5vw, 2.25rem) + 52px + 0.75rem);
 }
 
+/* Al final de la página, los enlaces del pie quedan por encima del botón. El hueco no espera a que
+   el botón aparezca: si no, la página crecería a mitad de scroll. */
+.site-footer[data-assistant] .footer-bar {
+  padding-bottom: calc(1.6rem + 52px + 0.75rem);
+}
+
 .assistant-panel {
   --edge: clamp(1rem, 2.5vw, 2.25rem);
   position: fixed;

@@ -8,7 +8,6 @@ type ProjectCardProps = {
   project: Project;
   /** Dirección de su ficha. */
   href: string;
-  index: number;
   copy: Dictionary["projects"];
 };
 
@@ -19,7 +18,7 @@ const PIECES = [
 ];
 
 /** Tarjeta de proyecto. La entrada (`--p`) la levanta y descubre su contenido. */
-export function ProjectCard({ project, href, index, copy }: ProjectCardProps) {
+export function ProjectCard({ project, href, copy }: ProjectCardProps) {
   return (
     <ScrollScene className="project-reveal" from={1} to={0.62} pieces={PIECES}>
       <ProjectLink
@@ -32,7 +31,6 @@ export function ProjectCard({ project, href, index, copy }: ProjectCardProps) {
       >
         <ProjectMedia project={project} sizes="(max-width: 960px) 100vw, 50vw" />
         <div className="project-copy">
-          <span className="project-index">{String(index + 1).padStart(2, "0")}</span>
           <h3>{project.title}</h3>
           <p>{project.description}</p>
           <ul aria-label={copy.stackLabel}>

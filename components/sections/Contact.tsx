@@ -27,7 +27,7 @@ export function Contact({ locale, copy }: ContactProps) {
       <span className="orbit contact-orbit-one" aria-hidden="true"><i /></span>
       <span className="orbit contact-orbit-two" aria-hidden="true"><i /></span>
       <div className="contact-shell">
-        <SectionHeading id="contact-title" index="06" eyebrow={copy.eyebrow} title={copy.title} />
+        <SectionHeading id="contact-title" eyebrow={copy.eyebrow} title={copy.title} />
         <div className="contact-layout">
           <ScrollReveal className="contact-copy" direction={-1} variant="slide">
             <ScrollScene as="p" className="contact-lead" from={0.95} to={0.7} pieces={WORDS}>

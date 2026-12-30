@@ -174,7 +174,7 @@ export function Navbar({ locale, copy, base, paths }: NavbarProps) {
             animate="open"
             exit="closed"
           >
-            {navigation.map((item, index) => (
+            {navigation.map((item) => (
               <MenuLink
                 key={item.href}
                 hash={item.href}
@@ -183,7 +183,6 @@ export function Navbar({ locale, copy, base, paths }: NavbarProps) {
                 data-active={active === item.href.slice(1)}
                 onClick={() => setOpen(false)}
               >
-                <span>0{index + 1}</span>
                 {item.label[locale]}
               </MenuLink>
             ))}
