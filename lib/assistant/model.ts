@@ -10,13 +10,23 @@ const TIMEOUT_MS = 45_000;
 
 type Chunk = { choices?: { delta?: { content?: string | null }; finish_reason?: string | null }[] };
 
+/**
+ * Dato de la cuenta sin los espacios que se cuelan al copiarlo. Si está mal pegado se avisa aquí,
+ * con su nombre y nunca su valor: el error de `fetch` escribiría la clave entera en el registro.
+ */
+function readSetting(name: "CLOUDFLARE_ACCOUNT_ID" | "CLOUDFLARE_API_TOKEN") {
+  const value = process.env[name]?.trim() ?? "";
+  if (!/^[\w-]+$/.test(value)) throw new Error(`${name} está mal copiado: debe ser un único valor, sin espacios ni comillas`);
+  return value;
+}
+
 /** Pregunta al modelo. Resuelve cuando empieza a responder y falla si no puede hacerlo. */
 export async function askModel(instructions: string, messages: AssistantMessage[], signal: AbortSignal) {
   const api = process.env.CLOUDFLARE_API_URL || "https://api.cloudflare.com/client/v4";
-  const response = await fetch(`${api}/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/v1/chat/completions`, {
+  const response = await fetch(`${api}/accounts/${readSetting("CLOUDFLARE_ACCOUNT_ID")}/ai/v1/chat/completions`, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}`,
+      Authorization: `Bearer ${readSetting("CLOUDFLARE_API_TOKEN")}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
