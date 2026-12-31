@@ -61,7 +61,7 @@ export async function generateMetadata({ params }: Omit<LayoutProps, "children">
       "desarrollo web",
       "inteligencia artificial",
       "automatización",
-      "portfolio",
+      lang === "en" ? "portfolio" : "porfolio",
     ],
     authors: [{ name: "Luis Gomez", url: siteUrl }],
     creator: "Luis Gomez",

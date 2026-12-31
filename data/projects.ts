@@ -134,9 +134,10 @@ const catalog = [
   {
     slug: "camisetas-mundial",
     title: "Camisetas Mundial",
+    captured: true,
     description: {
-      es: "Ecommerce de camisetas desarrollado en WordPress con Elementor. Diseño visual atractivo, responsivo y optimizado.",
-      en: "Jersey ecommerce developed in WordPress with Elementor. Attractive, responsive and optimized visual design.",
+      es: "Ecommerce de camisetas y chándales del Mundial 2026, desarrollado en WordPress con Elementor. Diseño visual atractivo, responsivo y optimizado.",
+      en: "Ecommerce for 2026 World Cup jerseys and tracksuits, developed in WordPress with Elementor. Attractive, responsive and optimized visual design.",
     },
     href: "https://camisetasmundial.com",
     image: "/projects/camisetas-mundial-cover.webp",

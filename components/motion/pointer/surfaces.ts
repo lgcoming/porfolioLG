@@ -16,18 +16,23 @@ type Surface = { x: number; y: number; lit: number };
 export function createSurfaces(pointer: PointerState): PointerStep {
   const surfaces = new Map<HTMLElement, Surface>();
 
-  return (delta) => {
-    const active = pointer.inside ? pointer.target?.closest<HTMLElement>(SURFACES) ?? null : null;
+  let active: HTMLElement | null = null;
+  let rect: DOMRect | undefined;
+
+  const measure = () => {
+    active = pointer.inside ? pointer.target?.closest<HTMLElement>(SURFACES) ?? null : null;
+    rect = active?.getBoundingClientRect();
+  };
+
+  const advance = (delta: number) => {
     if (active && !surfaces.has(active)) surfaces.set(active, { x: 0.5, y: 0.5, lit: 0 });
-    // Primero todas las lecturas de layout y después las escrituras.
-    const rect = active?.getBoundingClientRect();
     const ease = follow(delta, INERTIA);
     let moving = false;
 
     surfaces.forEach((surface, element) => {
-      const over = element === active && rect;
-      const goalX = over ? (pointer.x - rect.left) / rect.width : 0.5;
-      const goalY = over ? (pointer.y - rect.top) / rect.height : 0.5;
+      const over = element === active ? rect : undefined;
+      const goalX = over ? (pointer.x - over.left) / over.width : 0.5;
+      const goalY = over ? (pointer.y - over.top) / over.height : 0.5;
       const lit = over ? 1 : 0;
       // Al entrar la luz nace bajo el puntero; al salir se apaga donde estaba.
       if (over && surface.lit < 0.02) {
@@ -58,4 +63,6 @@ export function createSurfaces(pointer: PointerState): PointerStep {
     });
     return moving;
   };
+
+  return { measure, advance };
 }

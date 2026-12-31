@@ -85,7 +85,7 @@ export async function POST(request: Request) {
 
   const recipient = normalizeEnvironmentValue(process.env.CONTACT_TO_EMAIL) || contactDetails.email;
   const sender = normalizeEnvironmentValue(process.env.CONTACT_FROM_EMAIL)
-    || "LGCOMIN Portfolio <onboarding@resend.dev>";
+    || "LGCOMIN Porfolio <onboarding@resend.dev>";
   const idempotencyKey = createHash("sha256")
     .update(`${Math.floor(now / WINDOW_MS)}:${parsed.data.email}:${parsed.data.subject}:${parsed.data.message}`)
     .digest("hex");

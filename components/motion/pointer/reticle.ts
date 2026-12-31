@@ -20,19 +20,23 @@ export function createReticle(layer: HTMLElement, pointer: PointerState): Pointe
   const labelAt = { x: 0, y: 0 };
   let started = false;
   let locked: Element | null = null;
+  let rect: DOMRect | undefined;
+
+  const measure = () => {
+    locked = pointer.inside ? pointer.target?.closest(LOCKABLE) ?? null : null;
+    rect = locked?.getBoundingClientRect();
+  };
 
   const aim = () => {
-    locked = pointer.inside ? pointer.target?.closest(LOCKABLE) ?? null : null;
     const text = locked?.closest<HTMLElement>("[data-cursor]")?.dataset.cursor;
     layer.dataset.state = !pointer.inside ? "hidden" : locked ? "locked" : "idle";
     layer.toggleAttribute("data-label", Boolean(text));
     if (label && text && label.textContent !== text) label.textContent = text;
   };
 
-  return (delta) => {
+  const advance = (delta: number) => {
     aim();
     const inset = pointer.pressed ? PRESS_INSET : 0;
-    const rect = locked?.getBoundingClientRect();
     const goal = rect
       ? {
           left: rect.left - LOCK_PADDING + inset,
@@ -75,4 +79,6 @@ export function createReticle(layer: HTMLElement, pointer: PointerState): Pointe
     started = pointer.inside;
     return rest > SETTLED;
   };
+
+  return { measure, advance };
 }

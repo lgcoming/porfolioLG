@@ -4,6 +4,7 @@ import { DecodeText } from "@/components/motion/DecodeText";
 import { HeroCoordinates } from "@/components/motion/HeroCoordinates";
 import { HeroField } from "@/components/motion/HeroField";
 import { Magnetic } from "@/components/motion/Magnetic";
+import { PaintedLayer } from "@/components/motion/PaintedLayer";
 import { ScrollScene } from "@/components/motion/ScrollScene";
 import { TypewriterName } from "@/components/motion/TypewriterName";
 import { CtaContent } from "@/components/ui/CtaContent";
@@ -34,8 +35,8 @@ export function Hero({ copy }: { copy: Dictionary["hero"] }) {
       <div className="hero-field-layer">
         <HeroField stars ignite />
       </div>
-      <div className="hero-grid" aria-hidden="true" />
-      <div className="hero-vignette" aria-hidden="true" />
+      <PaintedLayer className="hero-grid" backdrop="grid" />
+      <PaintedLayer className="hero-vignette" backdrop="vignette" />
 
       <div className="hero-content">
         <p className="hero-kicker" data-enter style={enterAt(420)}>

@@ -49,6 +49,35 @@ const RIPPLE_SPEED = 0.62;
 /** Vida de un aro en ms: cuanto más fuerte, más lejos llega. */
 const lifeOf = ({ power }: Ripple) => 520 + power * 900;
 
+/** Como `Math.hypot`, que es varias veces más lento y aquí se llama miles de veces por fotograma. */
+const lengthOf = (x: number, y: number) => Math.sqrt(x * x + y * y);
+
+const HUES = ["green", "cyan"] as const;
+
+/** Un cajón por color y escalón de opacidad. */
+const createBuckets = (): Record<Hue, number[][]> => ({
+  green: Array.from({ length: ALPHA_BUCKETS }, () => []),
+  cyan: Array.from({ length: ALPHA_BUCKETS }, () => []),
+});
+
+/** Rellena de una vez los círculos (x, y, radio) de cada cajón y los vacía. */
+function fillCircles(context: CanvasRenderingContext2D, buckets: Record<Hue, number[][]>) {
+  for (const hue of HUES) {
+    buckets[hue].forEach((circles, step) => {
+      if (!circles.length) return;
+      context.fillStyle = tintStep(hue, step);
+      context.beginPath();
+      for (let index = 0; index < circles.length; index += 3) {
+        const radius = circles[index + 2];
+        context.moveTo(circles[index] + radius, circles[index + 1]);
+        context.arc(circles[index], circles[index + 1], radius, 0, Math.PI * 2);
+      }
+      context.fill();
+      circles.length = 0;
+    });
+  }
+}
+
 export function createNetwork({ density, mobile }: { density: number; mobile: boolean }) {
   let nodes: Node[] = [];
   let signals: Signal[] = [];
@@ -58,11 +87,10 @@ export function createNetwork({ density, mobile }: { density: number; mobile: bo
   let fieldWidth = 0;
   let fieldHeight = 0;
   const maxSignals = mobile ? 3 : 8;
-  // Enlaces agrupados por color y opacidad: unas pocas decenas de trazos por fotograma.
-  const buckets: Record<Hue, number[][]> = {
-    green: Array.from({ length: ALPHA_BUCKETS }, () => []),
-    cyan: Array.from({ length: ALPHA_BUCKETS }, () => []),
-  };
+  // Enlaces y nodos agrupados por color y opacidad: unas pocas decenas de trazos por fotograma.
+  const links = createBuckets();
+  const halos = createBuckets();
+  const cores = createBuckets();
 
   const contain = (node: Node) => {
     const margin = node.radius * 3.2;
@@ -124,7 +152,7 @@ export function createNetwork({ density, mobile }: { density: number; mobile: bo
   const neighbours = (origin: Node, except?: Node) => nodes.filter((node) => (
     node !== origin
     && node !== except
-    && Math.hypot(node.x - origin.x, node.y - origin.y) < LINK_DISTANCE * 0.92
+    && lengthOf(node.x - origin.x, node.y - origin.y) < LINK_DISTANCE * 0.92
   ));
 
   const launchSignal = (origin: Node, hops: number) => {
@@ -139,7 +167,7 @@ export function createNetwork({ density, mobile }: { density: number; mobile: bo
     let closest: Node | undefined;
     let best = Infinity;
     for (const node of nodes) {
-      const distance = Math.hypot(node.x - x, node.y - y);
+      const distance = lengthOf(node.x - x, node.y - y);
       if (distance < best) {
         best = distance;
         closest = node;
@@ -167,10 +195,10 @@ export function createNetwork({ density, mobile }: { density: number; mobile: bo
   const updateIgnition = ({ time, width, height }: FieldFrame) => {
     if (!ignition) return;
     const progress = clamp((time - ignition.start) / IGNITION_MS);
-    const reach = Math.hypot(width, height) * 0.62;
+    const reach = lengthOf(width, height) * 0.62;
     const front = (1 - (1 - progress) ** 2.2) * (reach + 180);
     for (const node of nodes) {
-      const distance = Math.hypot(node.x - ignition.x, node.y - ignition.y);
+      const distance = lengthOf(node.x - ignition.x, node.y - ignition.y);
       const lit = smooth(clamp((front - distance) / 180));
       // El frente de la onda deja cargados los nodos que acaba de encender.
       if (lit > node.lit && lit < 0.98) node.charge = Math.max(node.charge, 0.85);
@@ -194,7 +222,7 @@ export function createNetwork({ density, mobile }: { density: number; mobile: bo
       for (const node of nodes) {
         const dx = node.x - wave.x;
         const dy = node.y - wave.y;
-        const distance = Math.hypot(dx, dy) || 1;
+        const distance = lengthOf(dx, dy) || 1;
         const proximity = 1 - Math.abs(distance - radius) / 42;
         if (proximity <= 0) continue;
         const energy = proximity * fade * wave.power;
@@ -216,7 +244,7 @@ export function createNetwork({ density, mobile }: { density: number; mobile: bo
       if (pointer.presence > 0.05) {
         const dx = node.x - pointer.x;
         const dy = node.y - pointer.y;
-        const distance = Math.hypot(dx, dy) || 1;
+        const distance = lengthOf(dx, dy) || 1;
         if (distance < POINTER_REACH) {
           const force = (1 - distance / POINTER_REACH) * 620 * seconds * pointer.presence;
           node.pushX += (dx / distance) * force;
@@ -247,19 +275,21 @@ export function createNetwork({ density, mobile }: { density: number; mobile: bo
         const second = nodes[j];
         const dx = first.x - second.x;
         if (dx > LINK_DISTANCE || dx < -LINK_DISTANCE) continue;
-        const distance = Math.hypot(dx, first.y - second.y);
+        const dy = first.y - second.y;
+        if (dy > LINK_DISTANCE || dy < -LINK_DISTANCE) continue;
+        const distance = lengthOf(dx, dy);
         if (distance >= LINK_DISTANCE) continue;
         const closeness = 1 - distance / LINK_DISTANCE;
         const energy = Math.min(first.charge, 1) * 0.5 + Math.min(second.charge, 1) * 0.5;
         const step = alphaStep(closeness * (0.36 + energy * 0.75) * Math.min(first.lit, second.lit));
         if (!step) continue;
-        buckets[first.hue][step].push(first.px, first.py, second.px, second.py);
+        links[first.hue][step].push(first.px, first.py, second.px, second.py);
       }
     }
 
     context.lineWidth = 0.7;
-    for (const hue of ["green", "cyan"] as const) {
-      buckets[hue].forEach((segments, step) => {
+    for (const hue of HUES) {
+      links[hue].forEach((segments, step) => {
         if (!segments.length) return;
         context.strokeStyle = tintStep(hue, step);
         context.beginPath();
@@ -277,7 +307,7 @@ export function createNetwork({ density, mobile }: { density: number; mobile: bo
     if (pointer.presence < 0.05) return;
     context.lineWidth = 0.65;
     for (const node of nodes) {
-      const distance = Math.hypot(node.px - pointer.x, node.py - pointer.y);
+      const distance = lengthOf(node.px - pointer.x, node.py - pointer.y);
       if (distance >= POINTER_LINK) continue;
       context.strokeStyle = tint(node.hue, (1 - distance / POINTER_LINK) * 0.42 * pointer.presence * node.lit);
       context.beginPath();
@@ -291,7 +321,7 @@ export function createNetwork({ density, mobile }: { density: number; mobile: bo
     context.lineCap = "round";
     signals = signals.filter((signal) => {
       const { from, to } = signal;
-      const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+      const length = lengthOf(to.x - from.x, to.y - from.y) || 1;
       // Si los nodos se separan el enlace se rompe y la señal se pierde.
       if (length > LINK_DISTANCE * 1.1 || !from.lit || !to.lit) return false;
       signal.travelled += (SIGNAL_SPEED * delta) / 1000;
@@ -347,15 +377,13 @@ export function createNetwork({ density, mobile }: { density: number; mobile: bo
       if (node.lit < 0.02) continue;
       const pulse = 0.68 + Math.sin(time * 0.0011 + node.phase) * 0.28;
       const radius = node.radius * (1 + node.charge * 0.75);
-      context.fillStyle = tint(node.hue, (pulse * 0.22 + node.charge * 0.2) * node.lit);
-      context.beginPath();
-      context.arc(node.px, node.py, radius * (3.2 + node.charge * 1.6), 0, Math.PI * 2);
-      context.fill();
-      context.fillStyle = tint(node.hue, Math.min(1, pulse + node.charge * 0.4) * node.lit);
-      context.beginPath();
-      context.arc(node.px, node.py, radius, 0, Math.PI * 2);
-      context.fill();
+      const halo = alphaStep((pulse * 0.22 + node.charge * 0.2) * node.lit);
+      const core = alphaStep(Math.min(1, pulse + node.charge * 0.4) * node.lit);
+      if (halo) halos[node.hue][halo].push(node.px, node.py, radius * (3.2 + node.charge * 1.6));
+      if (core) cores[node.hue][core].push(node.px, node.py, radius);
     }
+    fillCircles(context, halos);
+    fillCircles(context, cores);
   };
 
   const update = (frame: FieldFrame) => {

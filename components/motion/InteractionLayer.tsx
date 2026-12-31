@@ -39,8 +39,9 @@ export function InteractionLayer() {
     const loop = (now: number) => {
       const delta = Math.min(now - last, MAX_DELTA_MS);
       last = now;
+      steps.forEach((step) => step.measure());
       // Todas las piezas avanzan en cada fotograma, aunque alguna ya haya terminado.
-      const moving = steps.map((step) => step(delta)).some(Boolean);
+      const moving = steps.map((step) => step.advance(delta)).some(Boolean);
       frame = moving || now < awakeUntil ? requestAnimationFrame(loop) : 0;
     };
     const wake = (linger = 0) => {

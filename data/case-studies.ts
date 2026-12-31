@@ -23,7 +23,7 @@ export const caseStudies: Record<ProjectSlug, Localized<CaseStudy>> = {
         },
         {
           title: "Prototipo antes de decidir",
-          text: "El cliente elige estilos, colores y secciones en un formulario y recibe el diseño de su portada, en escritorio y móvil, en unos cuatro días.",
+          text: "El cliente elige estilos, colores y secciones en un formulario y recibe el diseño de su portada, en escritorio y móvil, en unos cuatro días laborables.",
         },
         {
           title: "Un servicio, una página",
@@ -55,7 +55,7 @@ export const caseStudies: Record<ProjectSlug, Localized<CaseStudy>> = {
         },
         {
           title: "A prototype before deciding",
-          text: "Clients choose styles, colours and sections in a form and get the design of their home page, on desktop and mobile, in about four days.",
+          text: "Clients choose styles, colours and sections in a form and get the design of their home page, on desktop and mobile, in about four working days.",
         },
         {
           title: "One service, one page",
@@ -168,7 +168,7 @@ export const caseStudies: Record<ProjectSlug, Localized<CaseStudy>> = {
         text: "Lo que no se puede comprobar no se publica. Las ayudas se revisan como mínimo cada seis meses y el resto de datos, cada doce.",
         figures: [
           { value: "282", label: "códigos de error" },
-          { value: "53", label: "guías" },
+          { value: "54", label: "guías" },
           { value: "6", label: "marcas" },
           { value: "4", label: "calculadoras" },
         ],
@@ -200,7 +200,7 @@ export const caseStudies: Record<ProjectSlug, Localized<CaseStudy>> = {
         text: "What can't be checked isn't published. Grants are reviewed at least every six months and the rest of the data every twelve.",
         figures: [
           { value: "282", label: "error codes" },
-          { value: "53", label: "guides" },
+          { value: "54", label: "guides" },
           { value: "6", label: "brands" },
           { value: "4", label: "calculators" },
         ],
@@ -228,14 +228,14 @@ export const caseStudies: Record<ProjectSlug, Localized<CaseStudy>> = {
         },
         {
           title: "De la tabla a la respuesta",
-          text: "Cada hora se marca como barata, media o cara, y se señalan las mejores franjas de una, dos y tres horas.",
+          text: "Cada hora se marca como barata, media o cara. Eliges qué vas a encender, de la lavadora al coche, y la portada te dice a qué hora empezar.",
         },
       ],
       outcome: {
         text: "En marcha desde el 30 de octubre de 2026 para la Península, Baleares, Canarias, Ceuta y Melilla. Otras webs pueden mostrar el precio con un widget gratuito y sin cookies.",
         figures: [
           { value: "+2.000", label: "días de histórico" },
-          { value: "35", label: "guías" },
+          { value: "36", label: "guías" },
           { value: "5", label: "territorios" },
           { value: "3", label: "calculadoras" },
         ],
@@ -260,14 +260,14 @@ export const caseStudies: Record<ProjectSlug, Localized<CaseStudy>> = {
         },
         {
           title: "From table to answer",
-          text: "Each hour is marked as cheap, average or expensive, and the best one, two and three-hour slots are highlighted.",
+          text: "Each hour is marked as cheap, average or expensive. Pick what you are about to switch on, from the washing machine to the car, and the home page tells you when to start.",
         },
       ],
       outcome: {
         text: "Running since 30 October 2026 for mainland Spain, the Balearic and Canary Islands, Ceuta and Melilla. Other sites can show the price with a free, cookie-less widget.",
         figures: [
           { value: "2,000+", label: "days of history" },
-          { value: "35", label: "guides" },
+          { value: "36", label: "guides" },
           { value: "5", label: "territories" },
           { value: "3", label: "calculators" },
         ],
@@ -379,7 +379,7 @@ export const caseStudies: Record<ProjectSlug, Localized<CaseStudy>> = {
       outcome: {
         text: "Tienda, pasarelas y marca conviven en la misma web.",
         figures: [
-          { value: "174", label: "productos" },
+          { value: "176", label: "productos" },
           { value: "3", label: "colecciones de pasarela" },
           { value: "2018", label: "año de la marca" },
         ],
@@ -406,7 +406,7 @@ export const caseStudies: Record<ProjectSlug, Localized<CaseStudy>> = {
       outcome: {
         text: "Store, catwalks and brand live together on the same website.",
         figures: [
-          { value: "174", label: "products" },
+          { value: "176", label: "products" },
           { value: "3", label: "catwalk collections" },
           { value: "2018", label: "brand founded" },
         ],
@@ -607,19 +607,61 @@ export const caseStudies: Record<ProjectSlug, Localized<CaseStudy>> = {
       challenge:
         "Una tienda de camisetas con un diseño atractivo que funcionara igual de bien en el móvil que en el ordenador.",
       solution: [
-        { title: "Tienda completa", text: "Catálogo y compra con WooCommerce sobre WordPress." },
-        { title: "Diseño con Elementor", text: "Páginas visuales, adaptadas a cada tamaño de pantalla." },
-        { title: "Carga optimizada", text: "Páginas guardadas en caché para servirlas con rapidez." },
+        {
+          title: "Un catálogo fácil de recorrer",
+          text: "Las camisetas se filtran por primera o segunda equipación, y los chándales tienen su propia página.",
+        },
+        {
+          title: "Cada camiseta, a medida",
+          text: "Tallas de niño y de adulto con su guía, y nombre y dorsal opcionales desde la propia ficha.",
+        },
+        {
+          title: "Pago y envío claros",
+          text: "Tarjeta, Apple Pay, Google Pay o Klarna, con envío gratis en todos los pedidos.",
+        },
+        {
+          title: "Diseño con Elementor",
+          text: "Páginas visuales sobre WordPress y WooCommerce, adaptadas a cada tamaño de pantalla.",
+        },
       ],
+      outcome: {
+        text: "Las selecciones del Mundial en una sola tienda, con el catálogo ordenado y la compra completa en la propia web.",
+        figures: [
+          { value: "80", label: "camisetas" },
+          { value: "18", label: "chándales" },
+          { value: "4", label: "formas de pago" },
+        ],
+      },
     },
     en: {
       kind: "Online store",
       challenge: "A jersey store with an attractive design that worked just as well on mobile as on a computer.",
       solution: [
-        { title: "A complete store", text: "Catalogue and checkout with WooCommerce on WordPress." },
-        { title: "Designed with Elementor", text: "Visual pages, adapted to every screen size." },
-        { title: "Optimised loading", text: "Cached pages, served quickly." },
+        {
+          title: "A catalogue that is easy to browse",
+          text: "Jerseys are filtered by home or away kit, and tracksuits have their own page.",
+        },
+        {
+          title: "Every jersey, made yours",
+          text: "Children's and adult sizes with a size guide, plus an optional name and number from the product page.",
+        },
+        {
+          title: "Clear payment and shipping",
+          text: "Card, Apple Pay, Google Pay or Klarna, with free shipping on every order.",
+        },
+        {
+          title: "Designed with Elementor",
+          text: "Visual pages on WordPress and WooCommerce, adapted to every screen size.",
+        },
       ],
+      outcome: {
+        text: "National teams gathered in a single store, with a tidy catalogue and the whole purchase completed on the site.",
+        figures: [
+          { value: "80", label: "jerseys" },
+          { value: "18", label: "tracksuits" },
+          { value: "4", label: "ways to pay" },
+        ],
+      },
     },
   },
 

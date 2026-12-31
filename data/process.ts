@@ -19,8 +19,8 @@ export const processSteps = [
   {
     title: { es: "Lo desarrollo", en: "I build it" },
     description: {
-      es: "Código moderno, rápido y escalable, conectado con tus herramientas externas cuando haga falta: CRM, pagos o newsletter.",
-      en: "Modern, fast and scalable code, connected to your external tools when needed: CRM, payments or newsletter.",
+      es: "Código limpio y escalable con la tecnología que mejor encaje: React, Next.js, TypeScript o WordPress. Con la seguridad, la velocidad y las buenas prácticas cuidadas desde la primera línea.",
+      en: "Clean, scalable code with the technology that fits best: React, Next.js, TypeScript or WordPress. With security, speed and good practices looked after from the very first line.",
     },
   },
   {

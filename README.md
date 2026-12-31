@@ -1,6 +1,6 @@
-# Portfolio LGCOMIN
+# Porfolio LGCOMIN
 
-Portfolio personal de Luis Gómez. Está construido con Next.js y se centra en desarrollo web, inteligencia artificial y automatización: una portada y una ficha por proyecto, en español y en inglés. Mantiene la identidad visual de LGCOMIN: negro AMOLED, tipografía técnica y acentos verde neón/cian.
+Porfolio personal de Luis Gómez. Está construido con Next.js y se centra en desarrollo web, inteligencia artificial y automatización: una portada y una ficha por proyecto, en español y en inglés. Mantiene la identidad visual de LGCOMIN: negro AMOLED, tipografía técnica y acentos verde neón/cian.
 
 ## Tecnologías
 
@@ -70,7 +70,7 @@ data/             Fuente única de proyectos, fichas, servicios, proceso, tecnol
 lib/              Idiomas, validación, asistente (assistant/), cliente de Resend y motor de movimiento (motion/)
 public/projects/  Logotipo y capturas reales de cada proyecto
 tests/e2e/        Cobertura de navegación, fichas, motion, formulario, asistente y responsive
-docs/             Investigación y dirección visual del portfolio
+docs/             Investigación y dirección visual del porfolio
 ~~~
 
 El contenido editable vive en data/. Añade proyectos, servicios o enlaces allí; las secciones los renderizan automáticamente.
@@ -97,6 +97,7 @@ Las animaciones se ejecutan desde la primera carga en escritorio y móvil, sin b
 
 - **Entrada.** Se ve una vez por visita (lib/motion/intro.ts): no se repite al cambiar de idioma ni al recargar a mitad de página.
 - **Scroll.** Un único bucle (lib/motion/scroll-stage.ts) suaviza el scroll y publica el progreso de cada escena en una variable CSS. Para animar una pieza, envuélvela en `<ScrollScene>` y escribe su transformación en app/motion.css a partir de `--p` (0 oculta, 1 en su sitio), siempre bajo `[data-scene]`: esa marca desaparece al terminar, así que una pieza asentada no tiene coste y sin JavaScript el contenido se ve entero. Con `pieces`, la escena reparte su progreso entre elementos de su interior, a la vez o escalonados. Los detalles que piden fijarse (rótulos que se descifran, tarjeta encendida en táctil) esperan con `whenCalm` a que el scroll baje de velocidad.
+- **Fondo del hero.** La red se dibuja en un lienzo (components/motion/field/). La rejilla y el oscurecido de los bordes no cambian, así que PaintedLayer los pinta una sola vez: sus colores están en field/backdrop.ts y, para cuando no hay JavaScript, también en `.hero-grid` y `.hero-vignette`.
 - **Filtro de proyectos.** components/ui/ProjectBrowser.tsx oculta las tarjetas que no tocan y lib/motion/reflow.ts mueve las demás a su nuevo hueco. Los filtros salen de `projectFilters` (data/projects.ts): un proyecto nuevo aparece en los que comparten alguna tecnología de su `stack`.
 - **De la tarjeta a la ficha.** La imagen de la tarjeta viaja hasta la ventana de la ficha y vuelve a su sitio (components/motion/SharedMedia.tsx, con `ViewTransition` de React). ProjectLink adelanta la captura cuando el puntero o el foco se detienen encima y, si la ficha tarda en llegar, ProjectScan lo avisa en la propia tarjeta. Al cambiar de idioma no viaja nada: la página se queda donde se estaba leyendo.
 - **Puntero.** components/motion/pointer/ contiene la retícula, la lente y la luz de tarjetas y servicios (solo con ratón) y el foco táctil del móvil.

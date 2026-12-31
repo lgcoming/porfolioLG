@@ -5,9 +5,9 @@ const rich = (...parts: RichText): RichText => parts;
 
 const es = {
   meta: {
-    title: "Portfolio | Luis Gómez",
+    title: "Porfolio | Luis Gómez",
     description:
-      "Portfolio de Luis Gomez, desarrollador Full Stack especializado en desarrollo web, inteligencia artificial y automatización.",
+      "Porfolio de Luis Gomez, desarrollador Full Stack especializado en desarrollo web, inteligencia artificial y automatización.",
     ogTitle: "Luis Gomez — Full Stack Developer",
     ogLocale: "es_ES",
   },
@@ -21,7 +21,7 @@ const es = {
     languageSwitch: "Ver el porfolio en inglés",
   },
   hero: {
-    kicker: "Portfolio",
+    kicker: "Porfolio",
     role: "Full Stack Developer",
     description: rich(
       "Desarrollo impulsado por ",

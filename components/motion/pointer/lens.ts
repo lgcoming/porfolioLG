@@ -14,10 +14,16 @@ const wrap = (value: number) => ((value % CELL) + CELL) % CELL;
 export function createLens(pointer: PointerState): PointerStep {
   const at = { x: 0, y: 0 };
   let current: HTMLElement | null = null;
+  let lens: HTMLElement | null = null;
+  let origin: DOMRect | null = null;
 
-  return (delta) => {
+  const measure = () => {
     const section = pointer.inside ? pointer.target?.closest("section") : null;
-    const lens = section?.querySelector<HTMLElement>(":scope > .section-lens") ?? null;
+    lens = section?.querySelector<HTMLElement>(":scope > .section-lens") ?? null;
+    origin = lens && section ? section.getBoundingClientRect() : null;
+  };
+
+  const advance = (delta: number) => {
     if (lens !== current) {
       current?.removeAttribute("data-on");
       lens?.setAttribute("data-on", "");
@@ -25,17 +31,18 @@ export function createLens(pointer: PointerState): PointerStep {
       at.x = pointer.x;
       at.y = pointer.y;
     }
-    if (!lens || !section) return false;
+    if (!lens || !origin) return false;
 
     const ease = follow(delta, INERTIA);
     at.x += (pointer.x - at.x) * ease;
     at.y += (pointer.y - at.y) * ease;
-    const rect = section.getBoundingClientRect();
-    const x = at.x - rect.left;
-    const y = at.y - rect.top;
+    const x = at.x - origin.left;
+    const y = at.y - origin.top;
     lens.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     lens.style.setProperty("--ox", `${(-wrap(x)).toFixed(1)}px`);
     lens.style.setProperty("--oy", `${(-wrap(y)).toFixed(1)}px`);
     return Math.abs(pointer.x - at.x) + Math.abs(pointer.y - at.y) > SETTLED;
   };
+
+  return { measure, advance };
 }
