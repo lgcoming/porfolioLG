@@ -13,8 +13,8 @@ import type { Dictionary } from "@/data/dictionaries";
 
 const NAME = "Luis Gómez";
 
-/** Capas que se separan al dejar atrás el hero. */
-const LAYERS = [{ select: ".hero-field-layer, .hero-grid, .hero-content, .scroll-cue, .hero-coordinate" }];
+/** Capas que se separan al dejar atrás el hero, y el título, que separa sus letras. */
+const LAYERS = [{ select: ".hero-field-layer, .hero-grid, .hero-content, h1, .scroll-cue, .hero-coordinate" }];
 
 /** Instante (ms) en que cada elemento entra en la secuencia inicial. */
 const enterAt = (delay: number) => ({ "--d": delay }) as CSSProperties;

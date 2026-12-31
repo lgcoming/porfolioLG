@@ -28,6 +28,22 @@ test("cada tarjeta entra con el scroll y suelta sus transformaciones al asentars
   await expect(card).toHaveAttribute("data-scene", "");
 });
 
+test("las letras del nombre se separan con el scroll y vuelven a juntarse", async ({ page }) => {
+  await open(page);
+  const width = () => page.locator(".typing-live").evaluate((name) => {
+    const keys = Array.from(name.querySelectorAll(".typing-key"), (key) => key.getBoundingClientRect());
+    return keys[keys.length - 1].right - keys[0].left;
+  });
+  const together = await width();
+
+  for (let round = 0; round < 2; round += 1) {
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight / 2));
+    await expect.poll(width).toBeGreaterThan(together * 1.1);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(async () => Math.abs((await width()) - together)).toBeLessThan(0.5);
+  }
+});
+
 test("cada filtro muestra los proyectos que anuncia y lo deja todo asentado", async ({ page }) => {
   await open(page);
   const filters = page.getByRole("group", { name: "Filtrar proyectos por tecnología" });

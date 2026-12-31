@@ -302,17 +302,21 @@ html:active-view-transition-type(lang)::view-transition-new(root) {
   display: inline-block;
   color: color-mix(in srgb, var(--accent) calc(var(--near) * 100%), var(--foreground));
   text-shadow: 0 0 calc(14px + var(--near) * 20px) color-mix(in srgb, var(--accent) calc(var(--near) * 70%), rgba(255, 255, 255, 0.08));
-  transform: translate3d(calc((var(--i) - 4.5) * var(--exit) * 0.34em), calc(var(--near) * -0.09em), 0);
+  transform: translate3d(calc((var(--i) - 4.5) * var(--apart) * 0.34em), calc(var(--near) * -0.09em), 0);
   animation: key-press 560ms var(--ease-swift) backwards;
   animation-delay: calc(var(--start) + var(--at));
 }
 
-/* Al salir del hero cada letra se separa con el bloque que la contiene. */
-.hero-content[data-scene] :is(h1, .typing-name, .typing-live, .split-word, .typing-key) {
-  --exit: inherit;
+/*
+ * Al salir del hero las letras se separan. El título les pasa su progreso en una variable que
+ * se hereda sola y existe siempre: Safari no actualiza `--exit: inherit` ni se entera de que
+ * una variable desaparece, y las letras se quedaban a medias.
+ */
+.hero-content h1 {
+  --apart: var(--exit);
 }
 
-.hero-content[data-scene] .typing-key {
+.hero-content h1[data-scene] .typing-key {
   will-change: transform;
 }
 
